@@ -1,0 +1,44 @@
+import { describe, it, expect } from 'vitest';
+import request from 'supertest';
+import app from '../../src/app.js';
+
+describe('API Health & Error Handling', () => {
+  it('GET / returns API service info', async () => {
+    const res = await request(app).get('/');
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.service).toBe('DetectDaDrift API');
+    expect(res.body.data.healthEndpoint).toBe('/api/health');
+  });
+
+  it('GET /api/health returns service and database status', async () => {
+    const res = await request(app).get('/api/health');
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.service).toBe('DetectDaDrift API');
+    expect(['ok', 'degraded']).toContain(res.body.data.status);
+    expect(res.body.data.database).toMatchObject({
+      configured: expect.any(Boolean),
+      connected: expect.any(Boolean),
+      operationsAvailable: expect.any(Boolean),
+      status: expect.any(String),
+      message: expect.any(String),
+    });
+  });
+
+  it('returns 404 JSON envelope for unknown routes', async () => {
+    const res = await request(app).get('/api/unknown-route');
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({
+      success: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: 'Route not found: GET /api/unknown-route',
+      },
+    });
+  });
+});
+
