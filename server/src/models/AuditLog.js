@@ -61,3 +61,4 @@ auditLogSchema.index({ userId: 1, timestamp: -1 });
 const AuditLog = mongoose.model('AuditLog', auditLogSchema);
 
 export default AuditLog;
+

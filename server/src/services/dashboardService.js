@@ -163,3 +163,4 @@ export async function getDashboardTrends(userId, days = 14) {
 
   return Array.from(buckets.values());
 }
+

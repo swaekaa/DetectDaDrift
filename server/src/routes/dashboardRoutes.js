@@ -10,3 +10,4 @@ router.get('/stats', getStats);
 router.get('/trends', getTrends);
 
 export default router;
+

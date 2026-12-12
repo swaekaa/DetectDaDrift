@@ -71,3 +71,4 @@ scanSchema.index({ triggeredBy: 1, createdAt: -1 });
 const Scan = mongoose.model('Scan', scanSchema);
 
 export default Scan;
+

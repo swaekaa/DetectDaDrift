@@ -3,19 +3,25 @@ import {
   LayoutDashboard,
   FolderGit2,
   ScanSearch,
+  History,
   Settings,
   ShieldAlert,
+  LogOut,
   X,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/projects', label: 'Projects', icon: FolderGit2 },
   { to: '/scans', label: 'Scans', icon: ScanSearch },
+  { to: '/audit-logs', label: 'Audit Logs', icon: History },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function Sidebar({ isOpen, onClose }) {
+  const { user, logout } = useAuth();
+
   return (
     <>
       {isOpen && (
@@ -74,16 +80,36 @@ export default function Sidebar({ isOpen, onClose }) {
           ))}
         </nav>
 
-        <div className="border-t border-borderSubtle p-4">
+        <div className="space-y-3 border-t border-borderSubtle p-4">
           <div className="rounded-md border border-borderSubtle bg-canvas/70 px-3 py-2.5">
             <p className="text-xs font-medium text-slate-300">Snapshot Engine</p>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              Deterministic IaC Comparison v0.1
+              Deterministic HCL2 & JSON Comparison
             </p>
           </div>
+
+          {user && (
+            <div className="flex items-center justify-between gap-2 rounded-md border border-borderSubtle bg-canvas/50 px-3 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium text-slate-200">
+                  {user.name}
+                </p>
+                <p className="truncate text-[11px] text-slate-500">
+                  {user.email}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={logout}
+                title="Sign out"
+                className="rounded p-1.5 text-slate-400 hover:bg-slate-800 hover:text-rose-300"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
+          )}
         </div>
       </aside>
     </>
   );
 }
-

@@ -82,3 +82,4 @@ driftFindingSchema.index({ scanId: 1, resourceId: 1 });
 const DriftFinding = mongoose.model('DriftFinding', driftFindingSchema);
 
 export default DriftFinding;
+

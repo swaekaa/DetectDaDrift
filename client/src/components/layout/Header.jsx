@@ -1,6 +1,8 @@
-import { Menu, Activity } from 'lucide-react';
+import { Menu, Activity, LogOut } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function Header({ title, onMenuClick, health }) {
+  const { user, logout } = useAuth();
   const isConnected = health?.status === 'ok';
   const isDegraded = health?.status === 'degraded';
 
@@ -36,14 +38,27 @@ export default function Header({ title, onMenuClick, health }) {
         </h1>
       </div>
 
-      <div
-        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${badgeTone}`}
-        title={health?.database?.message || 'Backend health check'}
-      >
-        <Activity className="h-3.5 w-3.5" />
-        <span>{statusLabel}</span>
+      <div className="flex items-center gap-3">
+        <div
+          className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${badgeTone}`}
+          title={health?.database?.message || 'Backend health check'}
+        >
+          <Activity className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">{statusLabel}</span>
+          <span className="sm:hidden">{isConnected ? 'Healthy' : 'Status'}</span>
+        </div>
+
+        {user && (
+          <button
+            type="button"
+            onClick={logout}
+            className="inline-flex items-center gap-1.5 rounded-md border border-borderSubtle bg-canvas px-2.5 py-1 text-xs font-medium text-slate-300 hover:border-slate-600 hover:text-white lg:hidden"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Sign out</span>
+          </button>
+        )}
       </div>
     </header>
   );
 }
-

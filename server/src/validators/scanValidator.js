@@ -43,3 +43,4 @@ export const updateFindingStatusSchema = z.object({
 export const exportScanQuerySchema = z.object({
   format: z.enum(['json', 'markdown']).optional().default('json'),
 });
+

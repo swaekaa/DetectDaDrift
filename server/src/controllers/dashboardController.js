@@ -17,3 +17,4 @@ export async function getTrends(req, res, next) {
     next(err);
   }
 }
+

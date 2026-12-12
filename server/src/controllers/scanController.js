@@ -125,3 +125,4 @@ export async function exportScanReport(req, res, next) {
     next(err);
   }
 }
+

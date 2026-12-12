@@ -1,16 +1,34 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext.jsx';
+import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
+import Login from './pages/Login.jsx';
+import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Projects from './pages/Projects.jsx';
 import ProjectDetails from './pages/ProjectDetails.jsx';
 import Scans from './pages/Scans.jsx';
+import ScanDetails from './pages/ScanDetails.jsx';
+import AuditLogs from './pages/AuditLogs.jsx';
 import Settings from './pages/Settings.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 const router = createBrowserRouter([
   {
+    path: '/login',
+    element: <Login />,
+  },
+  {
+    path: '/register',
+    element: <Register />,
+  },
+  {
     path: '/',
-    element: <AppLayout />,
+    element: (
+      <ProtectedRoute>
+        <AppLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
@@ -25,12 +43,22 @@ const router = createBrowserRouter([
       {
         path: 'projects/:projectId',
         element: <ProjectDetails />,
-        handle: { title: 'Project Details' },
+        handle: { title: 'Project Workspace' },
       },
       {
         path: 'scans',
         element: <Scans />,
         handle: { title: 'Scans' },
+      },
+      {
+        path: 'scans/:scanId',
+        element: <ScanDetails />,
+        handle: { title: 'Scan Results' },
+      },
+      {
+        path: 'audit-logs',
+        element: <AuditLogs />,
+        handle: { title: 'Audit Logs' },
       },
       {
         path: 'settings',
@@ -47,6 +75,9 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
+  );
 }
-

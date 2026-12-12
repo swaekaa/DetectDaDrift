@@ -17,3 +17,4 @@ router.get('/:scanId/findings', listScanFindings);
 router.get('/:scanId/export', exportScanReport);
 
 export default router;
+

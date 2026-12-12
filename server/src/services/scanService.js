@@ -312,3 +312,4 @@ export async function exportScanReportForUser(scanId, userId, format = 'json') {
     format,
   });
 }
+

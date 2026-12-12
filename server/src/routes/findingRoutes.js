@@ -11,3 +11,4 @@ router.use(authenticate);
 router.patch('/:findingId', validate(updateFindingStatusSchema), updateFindingStatus);
 
 export default router;
+
