@@ -5,11 +5,11 @@ import {
   ScanSearch,
   History,
   Settings,
-  ShieldAlert,
   LogOut,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import DriftLogo from '../ui/DriftLogo.jsx';
 
 const dashboardNav = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -43,12 +43,12 @@ export default function Sidebar({ isOpen, onClose, projectSummaries = [] }) {
         {/* Top Profile / Brand Row */}
         <div className="flex items-center justify-between px-2 pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-surfaceMuted text-ink">
-              <ShieldAlert className="h-4 w-4" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#181715] text-white ring-1 ring-borderSubtle">
+              <DriftLogo className="h-6 w-6" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold tracking-tight text-ink">
-                DriftDetect
+              <p className="truncate text-base font-semibold lowercase tracking-tight text-ink">
+                drift
               </p>
             </div>
           </div>

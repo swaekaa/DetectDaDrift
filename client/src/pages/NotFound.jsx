@@ -10,7 +10,7 @@ export default function NotFound() {
         Page not found
       </h2>
       <p className="mt-1 text-sm text-inkMuted">
-        The requested route does not exist in DriftDetect.
+        The requested route does not exist in drift.
       </p>
       <Link
         to="/"

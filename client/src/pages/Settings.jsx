@@ -45,13 +45,13 @@ export default function Settings() {
         </div>
         <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-inkMuted">
           <li>
-            DriftDetect v1 performs deterministic configuration snapshot comparison (HCL2 `.tf`, `.tf.json`, and canonical JSON).
+            drift v1 performs deterministic configuration snapshot comparison (HCL2 `.tf`, `.tf.json`, and canonical JSON).
           </li>
           <li>
             Observed snapshots represent uploaded or simulated configuration states—it does not poll live cloud provider APIs or store cloud credentials.
           </li>
           <li>
-            Remediation guidance is deterministic and informational; DriftDetect never auto-executes infrastructure changes.
+            Remediation guidance is deterministic and informational; drift never auto-executes infrastructure changes.
           </li>
         </ul>
       </div>

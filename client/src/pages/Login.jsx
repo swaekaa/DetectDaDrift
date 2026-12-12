@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ShieldAlert, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getApiErrorMessage } from '../utils/formatters.js';
+import DriftLogo from '../components/ui/DriftLogo.jsx';
 
 export default function Login() {
   const { isAuthenticated, login } = useAuth();
@@ -37,11 +38,13 @@ export default function Login() {
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-borderSubtle bg-surface p-7 shadow-xl">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E3F5FF] text-[#1C1C1C]">
-            <ShieldAlert className="h-5 w-5" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#181715] text-white ring-1 ring-borderSubtle">
+            <DriftLogo className="h-7 w-7" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-ink">Sign in to DriftDetect</h1>
+            <h1 className="text-lg font-semibold text-ink">
+              Sign in to <span className="lowercase">drift</span>
+            </h1>
             <p className="text-xs text-inkMuted">
               Deterministic infrastructure configuration drift analysis
             </p>
