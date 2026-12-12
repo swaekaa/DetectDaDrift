@@ -17,6 +17,7 @@ export async function getDashboardStats(userId) {
         criticalFindings: 0,
         highFindings: 0,
       },
+      bySeverity: { critical: 0, high: 0, medium: 0, low: 0, info: 0 },
       recentScans: [],
       projectSummaries: [],
     };
@@ -102,6 +103,7 @@ export async function getDashboardStats(userId) {
       criticalFindings: bySeverity.critical,
       highFindings: bySeverity.high,
     },
+    bySeverity,
     recentScans,
     projectSummaries,
   };

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Upload,
@@ -61,6 +61,7 @@ resource "aws_iam_role" "debug_temp" {
 export default function ProjectDetails() {
   const { projectId } = useParams();
   const navigate = useNavigate();
+  const { refreshWorkspaceMeta } = useOutletContext() || {};
 
   const [project, setProject] = useState(null);
   const [snapshots, setSnapshots] = useState([]);
@@ -69,8 +70,7 @@ export default function ProjectDetails() {
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState('');
 
-  // Upload state
-  const [uploadMode, setUploadMode] = useState('paste'); // 'paste' | 'file'
+  const [uploadMode, setUploadMode] = useState('paste');
   const [sourceType, setSourceType] = useState('desired');
   const [format, setFormat] = useState('hcl');
   const [label, setLabel] = useState('');
@@ -79,21 +79,16 @@ export default function ProjectDetails() {
   const [uploading, setUploading] = useState(false);
   const [uploadFeedback, setUploadFeedback] = useState(null);
 
-  // Scan state
   const [desiredSnapshotId, setDesiredSnapshotId] = useState('');
   const [observedSnapshotId, setObservedSnapshotId] = useState('');
   const [runningScan, setRunningScan] = useState(false);
   const [scanError, setScanError] = useState('');
 
-  // Inspect snapshot modal
   const [inspectedSnapshot, setInspectedSnapshot] = useState(null);
   const [inspectLoading, setInspectLoading] = useState(false);
 
   const loadWorkspace = useCallback(async () => {
-    setErrorSafe();
-    function setErrorSafe() {
-      setPageError('');
-    }
+    setPageError('');
     try {
       const [proj, snapRes, scanRes, auditRes] = await Promise.all([
         getProject(projectId),
@@ -158,6 +153,7 @@ export default function ProjectDetails() {
       if (created.sourceType === 'desired') setDesiredSnapshotId(created._id);
       if (created.sourceType === 'observed') setObservedSnapshotId(created._id);
       await loadWorkspace();
+      refreshWorkspaceMeta?.();
     } catch (err) {
       setUploadFeedback({
         type: 'error',
@@ -183,6 +179,7 @@ export default function ProjectDetails() {
     setRunningScan(true);
     try {
       const scan = await createScan(projectId, { desiredSnapshotId, observedSnapshotId });
+      refreshWorkspaceMeta?.();
       navigate(`/scans/${scan._id}`);
     } catch (err) {
       setScanError(getApiErrorMessage(err, 'Failed to run drift scan.'));
@@ -210,12 +207,12 @@ export default function ProjectDetails() {
       <div className="space-y-4">
         <Link
           to="/projects"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-slate-200"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-inkMuted hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Projects</span>
         </Link>
-        <div className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-400">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{pageError}</span>
         </div>
@@ -229,37 +226,36 @@ export default function ProjectDetails() {
         <div>
           <Link
             to="/projects"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-slate-200"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-inkMuted hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Projects</span>
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <h2 className="text-lg font-semibold text-slate-100">{project.name}</h2>
-            <span className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 font-mono text-[11px] uppercase text-indigo-300">
+            <h2 className="text-lg font-semibold text-ink">{project.name}</h2>
+            <span className="rounded-md bg-[#E3F5FF] px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-[#1C1C1C]">
               {project.provider}
             </span>
-            <span className="rounded border border-borderSubtle bg-surface px-2 py-0.5 font-mono text-[11px] uppercase text-slate-300">
+            <span className="rounded-md bg-[#E5ECF6] px-2 py-0.5 font-mono text-[11px] font-medium uppercase text-[#1C1C1C]">
               {project.environment}
             </span>
           </div>
           {project.description && (
-            <p className="mt-1 text-xs text-slate-400">{project.description}</p>
+            <p className="mt-1 text-xs text-inkMuted">{project.description}</p>
           )}
         </div>
 
-        <div className="rounded-md border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-[11px] text-amber-200/90">
+        <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-500">
           Snapshot Comparison Mode — Observed configs represent uploaded/simulated states, not live cloud polling.
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        {/* Upload Snapshot Panel */}
-        <section className="rounded-lg border border-borderSubtle bg-surface p-5 lg:col-span-3">
+        <section className="rounded-2xl border border-borderSubtle bg-surface p-5 lg:col-span-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borderSubtle pb-3">
             <div className="flex items-center gap-2">
-              <Upload className="h-4 w-4 text-indigo-400" />
-              <h3 className="text-sm font-semibold text-slate-100">
+              <Upload className="h-4 w-4 text-[#95A4FC]" />
+              <h3 className="text-sm font-semibold text-ink">
                 Upload Configuration Snapshot
               </h3>
             </div>
@@ -273,7 +269,7 @@ export default function ProjectDetails() {
                   setLabel('v-desired-demo');
                   setContent(SAMPLE_DESIRED_HCL);
                 }}
-                className="inline-flex items-center gap-1 rounded border border-borderSubtle bg-canvas px-2 py-1 text-[11px] text-slate-300 hover:border-indigo-500/50 hover:text-indigo-300"
+                className="inline-flex items-center gap-1 rounded-lg border border-borderSubtle bg-canvas px-2.5 py-1 text-[11px] text-ink hover:bg-surfaceMuted"
               >
                 <Sparkles className="h-3 w-3" />
                 <span>Sample Desired .tf</span>
@@ -287,7 +283,7 @@ export default function ProjectDetails() {
                   setLabel('v-observed-demo');
                   setContent(SAMPLE_OBSERVED_HCL);
                 }}
-                className="inline-flex items-center gap-1 rounded border border-borderSubtle bg-canvas px-2 py-1 text-[11px] text-slate-300 hover:border-indigo-500/50 hover:text-indigo-300"
+                className="inline-flex items-center gap-1 rounded-lg border border-borderSubtle bg-canvas px-2.5 py-1 text-[11px] text-ink hover:bg-surfaceMuted"
               >
                 <Sparkles className="h-3 w-3" />
                 <span>Sample Observed .tf</span>
@@ -297,10 +293,10 @@ export default function ProjectDetails() {
 
           {uploadFeedback && (
             <div
-              className={`mt-4 flex items-start gap-2 rounded-md border p-3 text-xs ${
+              className={`mt-4 flex items-start gap-2 rounded-xl border p-3 text-xs ${
                 uploadFeedback.type === 'success'
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                  : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500'
+                  : 'border-rose-500/30 bg-rose-500/10 text-rose-400'
               }`}
             >
               {uploadFeedback.type === 'success' ? (
@@ -315,11 +311,11 @@ export default function ProjectDetails() {
           <form onSubmit={handleUploadSnapshot} className="mt-4 space-y-3.5">
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-medium text-slate-300">Snapshot Role</label>
+                <label className="block text-xs font-medium text-inkMuted">Snapshot Role</label>
                 <select
                   value={sourceType}
                   onChange={(e) => setSourceType(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-borderSubtle bg-canvas px-2.5 py-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-borderSubtle bg-canvas px-2.5 py-2 text-xs text-ink focus:border-inkMuted focus:outline-none"
                 >
                   <option value="desired">Desired (IaC Baseline)</option>
                   <option value="observed">Observed (Actual / Simulated)</option>
@@ -327,11 +323,11 @@ export default function ProjectDetails() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300">Format</label>
+                <label className="block text-xs font-medium text-inkMuted">Format</label>
                 <select
                   value={format}
                   onChange={(e) => setFormat(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-borderSubtle bg-canvas px-2.5 py-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-borderSubtle bg-canvas px-2.5 py-2 text-xs text-ink focus:border-inkMuted focus:outline-none"
                 >
                   <option value="hcl">Terraform HCL (.tf)</option>
                   <option value="tf_json">Terraform JSON (.tf.json)</option>
@@ -340,13 +336,13 @@ export default function ProjectDetails() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300">Label (optional)</label>
+                <label className="block text-xs font-medium text-inkMuted">Label (optional)</label>
                 <input
                   type="text"
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
                   placeholder="e.g. main-branch"
-                  className="mt-1 w-full rounded-md border border-borderSubtle bg-canvas px-2.5 py-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-borderSubtle bg-canvas px-2.5 py-2 text-xs text-ink focus:border-inkMuted focus:outline-none"
                 />
               </div>
             </div>
@@ -355,10 +351,10 @@ export default function ProjectDetails() {
               <button
                 type="button"
                 onClick={() => setUploadMode('paste')}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
                   uploadMode === 'paste'
-                    ? 'bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-500/40'
-                    : 'bg-canvas text-slate-400 hover:text-slate-200'
+                    ? 'bg-surfaceMuted text-ink'
+                    : 'bg-canvas text-inkMuted hover:text-ink'
                 }`}
               >
                 Paste Configuration
@@ -366,10 +362,10 @@ export default function ProjectDetails() {
               <button
                 type="button"
                 onClick={() => setUploadMode('file')}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
                   uploadMode === 'file'
-                    ? 'bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-500/40'
-                    : 'bg-canvas text-slate-400 hover:text-slate-200'
+                    ? 'bg-surfaceMuted text-ink'
+                    : 'bg-canvas text-inkMuted hover:text-ink'
                 }`}
               >
                 Upload .tf / .json File
@@ -383,17 +379,17 @@ export default function ProjectDetails() {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder='resource "aws_instance" "web" {&#10;  instance_type = "t3.micro"&#10;}'
-                className="w-full rounded-md border border-borderSubtle bg-canvas p-3 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-borderSubtle bg-canvas p-3 font-mono text-xs text-ink placeholder-inkMuted focus:border-inkMuted focus:outline-none"
               />
             ) : (
-              <div className="rounded-md border border-dashed border-borderSubtle bg-canvas p-5 text-center">
+              <div className="rounded-xl border border-dashed border-borderSubtle bg-canvas p-5 text-center">
                 <input
                   type="file"
                   accept=".tf,.json"
                   onChange={(e) => setFile(e.target.files?.[0] || null)}
-                  className="mx-auto block text-xs text-slate-300 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-indigo-500"
+                  className="mx-auto block text-xs text-ink file:mr-3 file:rounded-lg file:border-0 file:bg-[#95A4FC] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#1C1C1C]"
                 />
-                <p className="mt-2 text-[11px] text-slate-500">
+                <p className="mt-2 text-[11px] text-inkMuted">
                   Max size 2 MB. Accepted extensions: .tf, .tf.json, .json
                 </p>
               </div>
@@ -402,7 +398,7 @@ export default function ProjectDetails() {
             <button
               type="submit"
               disabled={uploading}
-              className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#95A4FC] px-4 py-2 text-xs font-semibold text-[#1C1C1C] hover:opacity-90 disabled:opacity-50"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>{uploading ? 'Parsing & Saving...' : 'Save Immutable Snapshot'}</span>
@@ -410,19 +406,18 @@ export default function ProjectDetails() {
           </form>
         </section>
 
-        {/* Run Scan Panel */}
-        <section className="rounded-lg border border-borderSubtle bg-surface p-5 lg:col-span-2">
+        <section className="rounded-2xl border border-borderSubtle bg-surface p-5 lg:col-span-2">
           <div className="flex items-center gap-2 border-b border-borderSubtle pb-3">
-            <Play className="h-4 w-4 text-emerald-400" />
-            <h3 className="text-sm font-semibold text-slate-100">Run Drift Scan</h3>
+            <Play className="h-4 w-4 text-emerald-500" />
+            <h3 className="text-sm font-semibold text-ink">Run Drift Scan</h3>
           </div>
 
-          <p className="mt-3 text-xs leading-relaxed text-slate-400">
+          <p className="mt-3 text-xs leading-relaxed text-inkMuted">
             Select a Desired baseline snapshot and an Observed snapshot to execute deterministic structural drift comparison and security risk classification.
           </p>
 
           {scanError && (
-            <div className="mt-3 flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 p-2.5 text-xs text-rose-300">
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-2.5 text-xs text-rose-400">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{scanError}</span>
             </div>
@@ -430,13 +425,13 @@ export default function ProjectDetails() {
 
           <form onSubmit={handleRunScan} className="mt-4 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300">
+              <label className="block text-xs font-medium text-inkMuted">
                 Desired Snapshot (Baseline)
               </label>
               <select
                 value={desiredSnapshotId}
                 onChange={(e) => setDesiredSnapshotId(e.target.value)}
-                className="mt-1 w-full rounded-md border border-borderSubtle bg-canvas px-2.5 py-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-borderSubtle bg-canvas px-2.5 py-2 text-xs text-ink focus:border-inkMuted focus:outline-none"
               >
                 <option value="">Select desired snapshot...</option>
                 {snapshots.map((s) => (
@@ -448,13 +443,13 @@ export default function ProjectDetails() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">
+              <label className="block text-xs font-medium text-inkMuted">
                 Observed Snapshot (Target)
               </label>
               <select
                 value={observedSnapshotId}
                 onChange={(e) => setObservedSnapshotId(e.target.value)}
-                className="mt-1 w-full rounded-md border border-borderSubtle bg-canvas px-2.5 py-2 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-borderSubtle bg-canvas px-2.5 py-2 text-xs text-ink focus:border-inkMuted focus:outline-none"
               >
                 <option value="">Select observed snapshot...</option>
                 {snapshots.map((s) => (
@@ -468,7 +463,7 @@ export default function ProjectDetails() {
             <button
               type="submit"
               disabled={runningScan || snapshots.length < 2}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#BAEDBD] px-4 py-2 text-xs font-semibold text-[#1C1C1C] hover:opacity-90 disabled:opacity-50"
             >
               <Play className="h-3.5 w-3.5" />
               <span>{runningScan ? 'Analyzing Drift...' : 'Execute Drift Scan'}</span>
@@ -477,15 +472,12 @@ export default function ProjectDetails() {
         </section>
       </div>
 
-      {/* Snapshot History */}
-      <section className="rounded-lg border border-borderSubtle bg-surface p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <FileCode2 className="h-4 w-4 text-sky-400" />
-            <h3 className="text-sm font-semibold text-slate-100">
-              Immutable Snapshot History ({snapshots.length})
-            </h3>
-          </div>
+      <section className="rounded-2xl border border-borderSubtle bg-surface p-5">
+        <div className="mb-4 flex items-center gap-2">
+          <FileCode2 className="h-4 w-4 text-[#B1E3FF]" />
+          <h3 className="text-sm font-semibold text-ink">
+            Immutable Snapshot History ({snapshots.length})
+          </h3>
         </div>
 
         {snapshots.length === 0 ? (
@@ -497,7 +489,7 @@ export default function ProjectDetails() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-borderSubtle text-[11px] uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-borderSubtle text-[11px] font-medium text-inkMuted">
                 <tr>
                   <th className="py-2.5 pr-4">Version</th>
                   <th className="py-2.5 pr-4">Role</th>
@@ -511,30 +503,30 @@ export default function ProjectDetails() {
               </thead>
               <tbody className="divide-y divide-borderSubtle">
                 {snapshots.map((snap) => (
-                  <tr key={snap._id} className="hover:bg-canvas/40">
-                    <td className="py-2.5 pr-4 font-mono font-semibold text-indigo-300">
+                  <tr key={snap._id} className="hover:bg-surfaceMuted/50">
+                    <td className="py-2.5 pr-4 font-mono font-semibold text-ink">
                       v{snap.version}
                     </td>
                     <td className="py-2.5 pr-4">
                       <span
-                        className={`rounded border px-2 py-0.5 capitalize ${
+                        className={`rounded-md px-2 py-0.5 font-medium capitalize ${
                           snap.sourceType === 'desired'
-                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                            : 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                            ? 'bg-[#BAEDBD] text-[#1C1C1C]'
+                            : 'bg-[#E5ECF6] text-[#1C1C1C]'
                         }`}
                       >
                         {snap.sourceType}
                       </span>
                     </td>
-                    <td className="py-2.5 pr-4 font-mono text-slate-300">
+                    <td className="py-2.5 pr-4 font-mono text-inkMuted">
                       {snap.ingestionOrigin} ({snap.format})
                     </td>
-                    <td className="py-2.5 pr-4 text-slate-300">{snap.label || '—'}</td>
-                    <td className="py-2.5 pr-4 font-mono text-slate-200">{snap.resourceCount}</td>
-                    <td className="py-2.5 pr-4 font-mono text-slate-400">
+                    <td className="py-2.5 pr-4 text-ink">{snap.label || '—'}</td>
+                    <td className="py-2.5 pr-4 font-mono text-ink">{snap.resourceCount}</td>
+                    <td className="py-2.5 pr-4 font-mono text-inkMuted">
                       {snap.contentHash?.slice(0, 12)}… ({formatBytes(snap.rawSizeBytes)})
                     </td>
-                    <td className="py-2.5 pr-4 text-slate-400">
+                    <td className="py-2.5 pr-4 text-inkMuted">
                       {formatDateTime(snap.createdAt)}
                     </td>
                     <td className="py-2.5 text-right">
@@ -542,7 +534,7 @@ export default function ProjectDetails() {
                         type="button"
                         onClick={() => handleInspectSnapshot(snap._id)}
                         disabled={inspectLoading}
-                        className="inline-flex items-center gap-1 rounded border border-borderSubtle bg-canvas px-2 py-1 text-slate-300 hover:border-indigo-500/50 hover:text-indigo-300"
+                        className="inline-flex items-center gap-1 rounded-lg border border-borderSubtle bg-canvas px-2 py-1 text-ink hover:bg-surfaceMuted"
                       >
                         <Eye className="h-3 w-3" />
                         <span>View AST</span>
@@ -556,36 +548,35 @@ export default function ProjectDetails() {
         )}
       </section>
 
-      {/* Project Scans & Audit Logs */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-borderSubtle bg-surface p-5">
-          <h3 className="mb-3 text-sm font-semibold text-slate-100">
+        <section className="rounded-2xl border border-borderSubtle bg-surface p-5">
+          <h3 className="mb-3 text-sm font-semibold text-ink">
             Project Scans ({scans.length})
           </h3>
           {scans.length === 0 ? (
-            <p className="text-xs text-slate-500">No scans executed for this project yet.</p>
+            <p className="text-xs text-inkMuted">No scans executed for this project yet.</p>
           ) : (
             <div className="divide-y divide-borderSubtle">
               {scans.map((scan) => (
                 <Link
                   key={scan._id}
                   to={`/scans/${scan._id}`}
-                  className="flex items-center justify-between py-2.5 text-xs hover:bg-canvas/40"
+                  className="flex items-center justify-between py-2.5 text-xs hover:bg-surfaceMuted/40"
                 >
                   <div>
-                    <p className="font-mono text-slate-200">
+                    <p className="font-mono text-ink">
                       v{scan.desiredSnapshotId?.version ?? '?'} → v{scan.observedSnapshotId?.version ?? '?'}
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-inkMuted">
                       {formatDateTime(scan.completedAt || scan.createdAt)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 font-mono">
-                    <span className="text-slate-300">
+                    <span className="text-ink">
                       {scan.summary?.totalFindings ?? 0} findings
                     </span>
                     {(scan.summary?.bySeverity?.critical ?? 0) > 0 && (
-                      <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-rose-300">
+                      <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-rose-400">
                         {scan.summary.bySeverity.critical}C
                       </span>
                     )}
@@ -596,18 +587,18 @@ export default function ProjectDetails() {
           )}
         </section>
 
-        <section className="rounded-lg border border-borderSubtle bg-surface p-5">
-          <h3 className="mb-3 text-sm font-semibold text-slate-100">
+        <section className="rounded-2xl border border-borderSubtle bg-surface p-5">
+          <h3 className="mb-3 text-sm font-semibold text-ink">
             Recent Project Audit Events ({auditLogs.length})
           </h3>
           {auditLogs.length === 0 ? (
-            <p className="text-xs text-slate-500">No audit events recorded yet.</p>
+            <p className="text-xs text-inkMuted">No audit events recorded yet.</p>
           ) : (
             <div className="divide-y divide-borderSubtle">
               {auditLogs.slice(0, 8).map((log) => (
                 <div key={log._id} className="flex items-center justify-between py-2.5 text-xs">
-                  <span className="font-mono text-indigo-300">{log.action}</span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="font-mono text-ink">{log.action}</span>
+                  <span className="text-[11px] text-inkMuted">
                     {formatDateTime(log.timestamp)}
                   </span>
                 </div>
@@ -617,30 +608,29 @@ export default function ProjectDetails() {
         </section>
       </div>
 
-      {/* Snapshot AST Modal */}
       {inspectedSnapshot && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-lg border border-borderSubtle bg-surface p-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-borderSubtle bg-surface p-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-borderSubtle pb-3">
               <div>
-                <h3 className="text-sm font-semibold text-slate-100">
+                <h3 className="text-sm font-semibold text-ink">
                   Snapshot v{inspectedSnapshot.version} ({inspectedSnapshot.sourceType})
                 </h3>
-                <p className="font-mono text-[11px] text-slate-400">
+                <p className="font-mono text-[11px] text-inkMuted">
                   SHA-256: {inspectedSnapshot.contentHash}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setInspectedSnapshot(null)}
-                className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                className="rounded-lg p-1 text-inkMuted hover:bg-surfaceMuted hover:text-ink"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {inspectedSnapshot.parseWarnings?.length > 0 && (
-              <div className="mt-3 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+              <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-500">
                 <p className="font-semibold">Parse Warnings:</p>
                 <ul className="mt-1 list-disc pl-4">
                   {inspectedSnapshot.parseWarnings.map((w, idx) => (
@@ -650,7 +640,7 @@ export default function ProjectDetails() {
               </div>
             )}
 
-            <pre className="mt-4 max-h-[55vh] overflow-auto rounded-md border border-borderSubtle bg-canvas p-4 font-mono text-xs text-slate-200">
+            <pre className="mt-4 max-h-[55vh] overflow-auto rounded-xl border border-borderSubtle bg-canvas p-4 font-mono text-xs text-ink">
               {JSON.stringify(inspectedSnapshot.normalizedConfiguration, null, 2)}
             </pre>
           </div>

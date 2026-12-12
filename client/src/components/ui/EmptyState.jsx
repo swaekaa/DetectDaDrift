@@ -1,14 +1,14 @@
 export default function EmptyState({ icon: Icon, title, description, action }) {
   return (
-    <div className="rounded-lg border border-dashed border-borderSubtle bg-surface/50 px-6 py-10 text-center">
+    <div className="rounded-2xl border border-dashed border-borderSubtle bg-surface/60 px-6 py-10 text-center">
       {Icon && (
-        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-slate-800 text-slate-400">
+        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-surfaceMuted text-inkMuted">
           <Icon className="h-5 w-5" />
         </div>
       )}
-      <h3 className="mt-3 text-sm font-semibold text-slate-200">{title}</h3>
+      <h3 className="mt-3 text-sm font-semibold text-ink">{title}</h3>
       {description && (
-        <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-400">
+        <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-inkMuted">
           {description}
         </p>
       )}
@@ -16,4 +16,3 @@ export default function EmptyState({ icon: Icon, title, description, action }) {
     </div>
   );
 }
-

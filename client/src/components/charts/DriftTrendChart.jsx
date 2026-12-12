@@ -1,59 +1,127 @@
+import { useState } from 'react';
 import {
   ResponsiveContainer,
-  BarChart,
-  Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
   CartesianGrid,
 } from 'recharts';
+import { useTheme } from '../../context/ThemeContext.jsx';
 
 export default function DriftTrendChart({ data = [] }) {
-  const hasFindings = data.some((d) => d.total > 0);
+  const { theme } = useTheme();
+  const [activeTab, setActiveTab] = useState('all'); // 'all' | 'highRisk'
 
-  if (!hasFindings) {
-    return (
-      <div className="flex h-56 items-center justify-center rounded-md border border-dashed border-borderSubtle bg-canvas/50 text-xs text-slate-500">
-        No scan findings recorded in this time window yet. Run a scan to populate drift trends.
-      </div>
-    );
-  }
+  const chartData = data.map((d) => ({
+    ...d,
+    highRisk: (d.critical || 0) + (d.high || 0),
+    lowMedium: (d.medium || 0) + (d.low || 0) + (d.info || 0),
+  }));
+
+  const hasFindings = chartData.some((d) => d.total > 0);
+  const strokePrimary = theme === 'dark' ? '#C6C7F8' : '#1C1C1C';
+  const strokeSecondary = '#A8C5DA';
+  const gridColor = theme === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(28,28,28,0.06)';
+  const tickColor = theme === 'dark' ? '#9CA3AF' : '#6B7280';
 
   return (
-    <div className="h-60 w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" vertical={false} />
-          <XAxis
-            dataKey="date"
-            tick={{ fill: '#94a3b8', fontSize: 11 }}
-            tickFormatter={(val) => val.slice(5)}
-            axisLine={{ stroke: '#1f2937' }}
-            tickLine={false}
-          />
-          <YAxis
-            allowDecimals={false}
-            tick={{ fill: '#94a3b8', fontSize: 11 }}
-            axisLine={false}
-            tickLine={false}
-          />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: '#111827',
-              borderColor: '#1f2937',
-              borderRadius: '0.5rem',
-              fontSize: '12px',
-              color: '#f1f5f9',
-            }}
-          />
-          <Bar dataKey="critical" stackId="a" fill="#fb7185" name="Critical" />
-          <Bar dataKey="high" stackId="a" fill="#fb923c" name="High" />
-          <Bar dataKey="medium" stackId="a" fill="#fbbf24" name="Medium" />
-          <Bar dataKey="low" stackId="a" fill="#38bdf8" name="Low" />
-          <Bar dataKey="info" stackId="a" fill="#64748b" name="Info" radius={[3, 3, 0, 0]} />
-        </BarChart>
-      </ResponsiveContainer>
+    <div className="rounded-2xl border border-borderSubtle bg-surface p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-4 text-xs">
+          <button
+            type="button"
+            onClick={() => setActiveTab('all')}
+            className={`font-semibold transition-colors ${
+              activeTab === 'all' ? 'text-ink' : 'text-inkMuted hover:text-ink'
+            }`}
+          >
+            Total Findings
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('highRisk')}
+            className={`font-semibold transition-colors ${
+              activeTab === 'highRisk' ? 'text-ink' : 'text-inkMuted hover:text-ink'
+            }`}
+          >
+            Critical &amp; High
+          </button>
+          <span className="hidden h-3 w-px bg-borderSubtle sm:inline-block" />
+          <div className="flex items-center gap-3 text-[11px] text-inkMuted">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: strokePrimary }}
+              />
+              {activeTab === 'all' ? 'Total Drift' : 'Critical + High'}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: strokeSecondary }}
+              />
+              {activeTab === 'all' ? 'Critical + High' : 'Medium / Low'}
+            </span>
+          </div>
+        </div>
+        <span className="text-[11px] text-inkMuted">Last 14 Days</span>
+      </div>
+
+      {!hasFindings ? (
+        <div className="flex h-56 items-center justify-center rounded-xl border border-dashed border-borderSubtle bg-canvas/40 text-xs text-inkMuted">
+          No scan findings recorded in the last 14 days. Run a drift scan to view trends.
+        </div>
+      ) : (
+        <div className="h-56 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={chartData} margin={{ top: 8, right: 10, left: -24, bottom: 0 }}>
+              <CartesianGrid stroke={gridColor} vertical={false} />
+              <XAxis
+                dataKey="date"
+                tick={{ fill: tickColor, fontSize: 11 }}
+                tickFormatter={(val) => val.slice(5)}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                allowDecimals={false}
+                tick={{ fill: tickColor, fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: theme === 'dark' ? '#1C1C1C' : '#FFFFFF',
+                  borderColor: theme === 'dark' ? '#2E2E2E' : '#E5E7EB',
+                  borderRadius: '0.75rem',
+                  fontSize: '12px',
+                  color: theme === 'dark' ? '#F5F5F5' : '#1C1C1C',
+                }}
+              />
+              <Line
+                type="monotone"
+                dataKey={activeTab === 'all' ? 'total' : 'highRisk'}
+                name={activeTab === 'all' ? 'Total Findings' : 'Critical + High'}
+                stroke={strokePrimary}
+                strokeWidth={2.2}
+                dot={{ r: 2.5, fill: strokePrimary }}
+                activeDot={{ r: 5 }}
+              />
+              <Line
+                type="monotone"
+                dataKey={activeTab === 'all' ? 'highRisk' : 'lowMedium'}
+                name={activeTab === 'all' ? 'Critical + High' : 'Medium / Low'}
+                stroke={strokeSecondary}
+                strokeWidth={2}
+                strokeDasharray="4 4"
+                dot={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </div>
   );
 }
-

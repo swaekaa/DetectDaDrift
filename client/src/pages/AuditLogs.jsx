@@ -57,8 +57,8 @@ export default function AuditLogs() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-100">Audit Logs</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-sm font-semibold text-ink">Audit Logs</h2>
+          <p className="text-xs text-inkMuted">
             Immutable record of project changes, snapshot uploads, scans, triage updates, and report exports.
           </p>
         </div>
@@ -66,7 +66,7 @@ export default function AuditLogs() {
         <select
           value={actionFilter}
           onChange={(e) => setActionFilter(e.target.value)}
-          className="rounded-md border border-borderSubtle bg-surface px-3 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+          className="rounded-xl border border-borderSubtle bg-surface px-3 py-1.5 text-xs text-ink focus:border-inkMuted focus:outline-none"
         >
           <option value="">All Actions</option>
           {ACTIONS.map((act) => (
@@ -78,7 +78,7 @@ export default function AuditLogs() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-400">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -93,9 +93,9 @@ export default function AuditLogs() {
           description="Actions such as creating projects, uploading snapshots, and running scans will be recorded here."
         />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-borderSubtle bg-surface">
+        <div className="overflow-x-auto rounded-2xl border border-borderSubtle bg-surface">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-borderSubtle bg-canvas/60 text-[11px] uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-borderSubtle text-[11px] font-medium text-inkMuted">
               <tr>
                 <th className="px-4 py-3">Timestamp</th>
                 <th className="px-4 py-3">Action</th>
@@ -106,20 +106,20 @@ export default function AuditLogs() {
             </thead>
             <tbody className="divide-y divide-borderSubtle">
               {logs.map((log) => (
-                <tr key={log._id} className="hover:bg-canvas/40">
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-400">
+                <tr key={log._id} className="hover:bg-surfaceMuted/50">
+                  <td className="whitespace-nowrap px-4 py-3 text-inkMuted">
                     {formatDateTime(log.timestamp)}
                   </td>
-                  <td className="px-4 py-3 font-mono font-medium text-indigo-300">
+                  <td className="px-4 py-3 font-mono font-medium text-ink">
                     {log.action}
                   </td>
-                  <td className="px-4 py-3 text-slate-200">
+                  <td className="px-4 py-3 text-ink">
                     {log.projectId?.name || '—'}
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-400">
+                  <td className="px-4 py-3 font-mono text-inkMuted">
                     {log.entityType}
                   </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-slate-300">
+                  <td className="px-4 py-3 font-mono text-[11px] text-inkMuted">
                     {JSON.stringify(log.metadata || {})}
                   </td>
                 </tr>
@@ -131,4 +131,3 @@ export default function AuditLogs() {
     </div>
   );
 }
-

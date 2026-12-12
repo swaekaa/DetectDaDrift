@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useOutletContext, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Download,
@@ -23,6 +23,7 @@ import { formatDateTime, formatValue, getApiErrorMessage } from '../utils/format
 
 export default function ScanDetails() {
   const { scanId } = useParams();
+  const { refreshWorkspaceMeta } = useOutletContext() || {};
 
   const [scan, setScan] = useState(null);
   const [findings, setFindings] = useState([]);
@@ -65,12 +66,14 @@ export default function ScanDetails() {
     const updated = await updateFindingStatus(findingId, newStatus);
     setFindings((prev) => prev.map((f) => (f._id === findingId ? updated : f)));
     setSelectedFinding(updated);
+    refreshWorkspaceMeta?.();
   }
 
   async function handleExport(format) {
     setExporting(true);
     try {
       await downloadScanReport(scanId, format);
+      refreshWorkspaceMeta?.();
     } catch (err) {
       setError(getApiErrorMessage(err, 'Failed to export report.'));
     } finally {
@@ -85,12 +88,12 @@ export default function ScanDetails() {
       <div className="space-y-4">
         <Link
           to="/scans"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-slate-200"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-inkMuted hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Scans</span>
         </Link>
-        <div className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-400">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -107,15 +110,15 @@ export default function ScanDetails() {
         <div>
           <Link
             to={scan.projectId?._id ? `/projects/${scan.projectId._id}` : '/scans'}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-slate-200"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-inkMuted hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to {scan.projectId?.name || 'Scans'}</span>
           </Link>
-          <h2 className="mt-2 text-lg font-semibold text-slate-100">
+          <h2 className="mt-2 text-lg font-semibold text-ink">
             Scan Results — {scan.projectId?.name}
           </h2>
-          <p className="mt-1 font-mono text-xs text-slate-400">
+          <p className="mt-1 font-mono text-xs text-inkMuted">
             Desired v{scan.desiredSnapshotId?.version ?? '?'} ({scan.desiredSnapshotId?.ingestionOrigin}) → Observed v{scan.observedSnapshotId?.version ?? '?'} ({scan.observedSnapshotId?.ingestionOrigin}) · {formatDateTime(scan.completedAt || scan.createdAt)} · {scan.durationMs ?? 0}ms
           </p>
         </div>
@@ -125,7 +128,7 @@ export default function ScanDetails() {
             type="button"
             disabled={exporting}
             onClick={() => handleExport('json')}
-            className="inline-flex items-center gap-1.5 rounded-md border border-borderSubtle bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-500/50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-borderSubtle bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surfaceMuted"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Export JSON</span>
@@ -134,7 +137,7 @@ export default function ScanDetails() {
             type="button"
             disabled={exporting}
             onClick={() => handleExport('markdown')}
-            className="inline-flex items-center gap-1.5 rounded-md border border-borderSubtle bg-surface px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-500/50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-borderSubtle bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surfaceMuted"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Export Markdown</span>
@@ -142,49 +145,47 @@ export default function ScanDetails() {
         </div>
       </div>
 
-      {/* Summary metrics */}
       <section className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-lg border border-borderSubtle bg-surface p-3.5">
-          <p className="text-[11px] text-slate-400">Total Findings</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-slate-100">
+        <div className="rounded-2xl bg-[#E3F5FF] p-4 text-[#1C1C1C]">
+          <p className="text-[11px] font-medium text-[#1C1C1C]/75">Total Findings</p>
+          <p className="mt-1 font-mono text-xl font-semibold">
             {summary.totalFindings ?? 0}
           </p>
         </div>
-        <div className="rounded-lg border border-rose-500/30 bg-rose-500/5 p-3.5">
-          <p className="text-[11px] text-rose-300">Critical</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-rose-300">
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4">
+          <p className="text-[11px] text-rose-400">Critical</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-rose-400">
             {bySev.critical ?? 0}
           </p>
         </div>
-        <div className="rounded-lg border border-orange-500/30 bg-orange-500/5 p-3.5">
-          <p className="text-[11px] text-orange-300">High</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-orange-300">
+        <div className="rounded-2xl border border-orange-500/30 bg-orange-500/10 p-4">
+          <p className="text-[11px] text-orange-400">High</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-orange-400">
             {bySev.high ?? 0}
           </p>
         </div>
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3.5">
-          <p className="text-[11px] text-amber-300">Medium</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-amber-300">
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
+          <p className="text-[11px] text-amber-500">Medium</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-amber-500">
             {bySev.medium ?? 0}
           </p>
         </div>
-        <div className="rounded-lg border border-borderSubtle bg-surface p-3.5">
-          <p className="text-[11px] text-slate-400">Resources Compared</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-slate-100">
+        <div className="rounded-2xl bg-[#E5ECF6] p-4 text-[#1C1C1C]">
+          <p className="text-[11px] font-medium text-[#1C1C1C]/75">Resources</p>
+          <p className="mt-1 font-mono text-xl font-semibold">
             {summary.resourcesCompared ?? 0}
           </p>
         </div>
-        <div className="rounded-lg border border-borderSubtle bg-surface p-3.5">
-          <p className="text-[11px] text-slate-400">+Added / -Removed / ~Mod</p>
-          <p className="mt-1 font-mono text-sm font-semibold text-slate-200">
+        <div className="rounded-2xl border border-borderSubtle bg-surface p-4">
+          <p className="text-[11px] text-inkMuted">+Add / -Rem / ~Mod</p>
+          <p className="mt-1 font-mono text-sm font-semibold text-ink">
             +{summary.addedResources ?? 0} / -{summary.removedResources ?? 0} / ~{summary.modifiedResources ?? 0}
           </p>
         </div>
       </section>
 
-      {/* Filters */}
-      <section className="flex flex-wrap items-center gap-3 rounded-lg border border-borderSubtle bg-surface p-4">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+      <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-borderSubtle bg-surface p-3.5">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-inkMuted">
           <Filter className="h-3.5 w-3.5" />
           <span>Filters:</span>
         </div>
@@ -192,7 +193,7 @@ export default function ScanDetails() {
         <select
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value)}
-          className="rounded-md border border-borderSubtle bg-canvas px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+          className="rounded-xl border border-borderSubtle bg-canvas px-2.5 py-1.5 text-xs text-ink focus:border-inkMuted focus:outline-none"
         >
           <option value="">All Severities</option>
           <option value="critical">Critical</option>
@@ -205,7 +206,7 @@ export default function ScanDetails() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-md border border-borderSubtle bg-canvas px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+          className="rounded-xl border border-borderSubtle bg-canvas px-2.5 py-1.5 text-xs text-ink focus:border-inkMuted focus:outline-none"
         >
           <option value="">All Statuses</option>
           <option value="open">Open</option>
@@ -219,11 +220,10 @@ export default function ScanDetails() {
           value={resourceFilter}
           onChange={(e) => setResourceFilter(e.target.value)}
           placeholder="Search resource ID (e.g. aws_instance)"
-          className="min-w-[220px] flex-1 rounded-md border border-borderSubtle bg-canvas px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+          className="min-w-[220px] flex-1 rounded-xl border border-borderSubtle bg-canvas px-3 py-1.5 text-xs text-ink placeholder-inkMuted focus:border-inkMuted focus:outline-none"
         />
       </section>
 
-      {/* Findings table */}
       {findings.length === 0 ? (
         <EmptyState
           icon={CheckCircle2}
@@ -239,12 +239,12 @@ export default function ScanDetails() {
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-borderSubtle bg-surface">
+        <div className="overflow-x-auto rounded-2xl border border-borderSubtle bg-surface">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-borderSubtle bg-canvas/60 text-[11px] uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-borderSubtle text-[11px] font-medium text-inkMuted">
               <tr>
                 <th className="px-4 py-3">Severity</th>
-                <th className="px-4 py-3">Resource & Attribute</th>
+                <th className="px-4 py-3">Resource &amp; Attribute</th>
                 <th className="px-4 py-3">Change</th>
                 <th className="px-4 py-3">Desired → Observed</th>
                 <th className="px-4 py-3">Rule</th>
@@ -257,32 +257,32 @@ export default function ScanDetails() {
                 <tr
                   key={finding._id}
                   onClick={() => setSelectedFinding(finding)}
-                  className="cursor-pointer hover:bg-canvas/40"
+                  className="cursor-pointer hover:bg-surfaceMuted/50"
                 >
                   <td className="px-4 py-3">
                     <SeverityBadge severity={finding.severity} />
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-mono font-medium text-slate-200">
+                    <p className="font-mono font-medium text-ink">
                       {finding.resourceId}
                     </p>
-                    <p className="font-mono text-[11px] text-indigo-300">
+                    <p className="font-mono text-[11px] text-[#95A4FC]">
                       {finding.attributePath}
                     </p>
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-300">
+                  <td className="px-4 py-3 font-mono text-inkMuted">
                     {finding.changeType}
                   </td>
                   <td className="max-w-xs px-4 py-3 font-mono text-[11px]">
-                    <span className="text-emerald-300">
+                    <span className="text-emerald-500">
                       {formatValue(finding.oldValue).slice(0, 40)}
                     </span>
-                    <span className="mx-1.5 text-slate-500">→</span>
-                    <span className="text-rose-300">
+                    <span className="mx-1.5 text-inkMuted">→</span>
+                    <span className="text-rose-500">
                       {formatValue(finding.newValue).slice(0, 40)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-slate-400">
+                  <td className="px-4 py-3 font-mono text-[11px] text-inkMuted">
                     {finding.ruleId}
                   </td>
                   <td className="px-4 py-3">
@@ -295,7 +295,7 @@ export default function ScanDetails() {
                         e.stopPropagation();
                         setSelectedFinding(finding);
                       }}
-                      className="inline-flex items-center gap-1 rounded border border-borderSubtle bg-canvas px-2 py-1 text-slate-300 hover:border-indigo-500/50 hover:text-indigo-300"
+                      className="inline-flex items-center gap-1 rounded-lg border border-borderSubtle bg-canvas px-2 py-1 text-ink hover:bg-surfaceMuted"
                     >
                       <Eye className="h-3 w-3" />
                       <span>Inspect</span>
@@ -316,4 +316,3 @@ export default function ScanDetails() {
     </div>
   );
 }
-

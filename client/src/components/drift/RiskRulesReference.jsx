@@ -86,7 +86,7 @@ function SeverityCell({ severity }) {
     return (
       <span className="inline-flex flex-wrap items-center gap-1.5">
         <SeverityBadge severity={severity[0]} />
-        <span className="text-[10px] uppercase tracking-wide text-slate-500">or</span>
+        <span className="text-[10px] uppercase tracking-wide text-inkMuted">or</span>
         <SeverityBadge severity={severity[1]} />
       </span>
     );
@@ -96,22 +96,22 @@ function SeverityCell({ severity }) {
 
 export default function RiskRulesReference() {
   return (
-    <section className="rounded-lg border border-borderSubtle bg-surface p-5">
-      <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-        <ShieldAlert className="h-4 w-4 text-amber-400" />
+    <section className="rounded-2xl border border-borderSubtle bg-surface p-5">
+      <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+        <ShieldAlert className="h-4 w-4 text-amber-500" />
         <h3>Deterministic Risk Rules Reference</h3>
       </div>
-      <p className="mt-2 text-xs leading-relaxed text-slate-400">
+      <p className="mt-2 text-xs leading-relaxed text-inkMuted">
         Every drift finding is classified by the first matching rule in this fixed priority order
         (evaluated top to bottom). Severities for resource add/remove depend on resource type —
         stateful or security-sensitive resources escalate from Medium to High. Rules are pure and
         deterministic: the same snapshot diff always yields the same severities and guidance.
       </p>
 
-      <div className="mt-4 overflow-x-auto rounded-md border border-borderSubtle bg-canvas">
+      <div className="mt-4 overflow-x-auto rounded-xl border border-borderSubtle bg-canvas">
         <table className="w-full min-w-[720px] text-left text-xs">
           <thead>
-            <tr className="border-b border-borderSubtle text-[11px] uppercase tracking-wider text-slate-500">
+            <tr className="border-b border-borderSubtle text-[11px] uppercase tracking-wider text-inkMuted">
               <th className="px-3 py-2.5 font-semibold">Rule</th>
               <th className="px-3 py-2.5 font-semibold">Default severity</th>
               <th className="px-3 py-2.5 font-semibold">Trigger condition</th>
@@ -128,16 +128,16 @@ export default function RiskRulesReference() {
                     : 'align-top'
                 }
               >
-                <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] text-slate-200">
+                <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] text-ink">
                   {rule.id}
                 </td>
                 <td className="whitespace-nowrap px-3 py-2.5">
                   <SeverityCell severity={rule.severity} />
                 </td>
-                <td className="min-w-[220px] px-3 py-2.5 leading-relaxed text-slate-300">
+                <td className="min-w-[220px] px-3 py-2.5 leading-relaxed text-ink">
                   {rule.trigger}
                 </td>
-                <td className="min-w-[220px] px-3 py-2.5 leading-relaxed text-slate-400">
+                <td className="min-w-[220px] px-3 py-2.5 leading-relaxed text-inkMuted">
                   {rule.why}
                 </td>
               </tr>
@@ -146,11 +146,11 @@ export default function RiskRulesReference() {
         </table>
       </div>
 
-      <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+      <p className="mt-3 text-[11px] leading-relaxed text-inkMuted">
         Evaluation order: unknown values → public access → open CIDR → encryption → security-group
         widening → monitoring → resource removed/added → compute scaling → type mismatch → tags →
         default. First match wins; unmatched changes fall through to{' '}
-        <span className="font-mono text-slate-300">DEFAULT_ATTRIBUTE_DRIFT</span>.
+        <span className="font-mono text-ink">DEFAULT_ATTRIBUTE_DRIFT</span>.
       </p>
     </section>
   );

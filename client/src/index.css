@@ -2,9 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  body {
-    @apply bg-canvas text-slate-100 font-sans;
-  }
+:root {
+  --color-canvas: 255 255 255;
+  --color-surface: 247 249 251;
+  --color-surface-muted: 240 242 245;
+  --color-border: 229 231 235;
+  --color-ink: 28 28 28;
+  --color-ink-muted: 107 114 128;
 }
 
+html.dark {
+  --color-canvas: 20 20 20;
+  --color-surface: 28 28 28;
+  --color-surface-muted: 40 40 40;
+  --color-border: 46 46 46;
+  --color-ink: 245 245 245;
+  --color-ink-muted: 156 163 175;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-sans transition-colors duration-150;
+  }
+}
