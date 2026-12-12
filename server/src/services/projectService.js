@@ -1,6 +1,9 @@
 import { AppError } from '../utils/AppError.js';
 import Project from '../models/Project.js';
 import Snapshot from '../models/Snapshot.js';
+import Scan from '../models/Scan.js';
+import DriftFinding from '../models/DriftFinding.js';
+import AuditLog from '../models/AuditLog.js';
 
 export async function listProjects(ownerId) {
   return Project.find({ owner: ownerId }).sort({ createdAt: -1 }).lean();
@@ -35,7 +38,10 @@ export async function updateProject(projectId, data) {
 
 export async function deleteProject(projectId) {
   await Promise.all([
+    DriftFinding.deleteMany({ projectId }),
+    Scan.deleteMany({ projectId }),
     Snapshot.deleteMany({ projectId }),
+    AuditLog.deleteMany({ projectId }),
     Project.findByIdAndDelete(projectId),
   ]);
 }

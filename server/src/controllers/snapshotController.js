@@ -1,6 +1,7 @@
 import * as snapshotService from '../services/snapshotService.js';
 import { listSnapshotsQuerySchema } from '../validators/snapshotValidator.js';
 import { AppError } from '../utils/AppError.js';
+import { recordAuditLog } from '../services/auditService.js';
 
 export async function createSnapshot(req, res, next) {
   try {
@@ -9,6 +10,19 @@ export async function createSnapshot(req, res, next) {
       userId: req.user._id,
       file: req.file,
       body: req.body,
+    });
+    await recordAuditLog({
+      userId: req.user._id,
+      projectId: req.project._id,
+      action: 'SNAPSHOT_UPLOADED',
+      entityType: 'snapshot',
+      entityId: snapshot._id,
+      metadata: {
+        version: snapshot.version,
+        sourceType: snapshot.sourceType,
+        format: snapshot.format,
+        resourceCount: snapshot.resourceCount,
+      },
     });
     res.status(201).json({ success: true, data: snapshot });
   } catch (err) {

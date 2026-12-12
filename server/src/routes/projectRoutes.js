@@ -10,12 +10,18 @@ import {
   createSnapshot,
   listSnapshots,
 } from '../controllers/snapshotController.js';
+import {
+  createScan,
+  listProjectScans,
+} from '../controllers/scanController.js';
+import { listProjectAuditLogs } from '../controllers/auditController.js';
 import { authenticate } from '../middleware/authMiddleware.js';
 import { ownershipMiddleware } from '../middleware/ownershipMiddleware.js';
 import { validate } from '../middleware/validateMiddleware.js';
 import { snapshotUploadMiddleware } from '../middleware/uploadMiddleware.js';
 import { createProjectSchema, updateProjectSchema } from '../validators/projectValidator.js';
 import { createSnapshotSchema } from '../validators/snapshotValidator.js';
+import { createScanSchema } from '../validators/scanValidator.js';
 
 const router = Router();
 
@@ -35,5 +41,14 @@ router.post(
   createSnapshot
 );
 router.get('/:projectId/snapshots', ownershipMiddleware, listSnapshots);
+
+router.post(
+  '/:projectId/scans',
+  ownershipMiddleware,
+  validate(createScanSchema),
+  createScan
+);
+router.get('/:projectId/scans', ownershipMiddleware, listProjectScans);
+router.get('/:projectId/audit-logs', ownershipMiddleware, listProjectAuditLogs);
 
 export default router;
