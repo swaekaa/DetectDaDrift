@@ -44,3 +44,21 @@ This document records genuine development sessions assisted by the **Code0** (`f
   - **Gaps / Improvements Needed:** High tool/token overhead (`102 tools`, `226k tokens` for a single backend module) due to repeated planning/tool retries, plus minor review items caught manually (`ownershipMiddleware.js` missing `try/catch` for Express 4 async errors, and leftover `.gitkeep` / `package.json` whitespace edits).
 - **Final Outcome:** Authentication and ownership-scoped Project CRUD APIs are implemented, reviewed, and verified locally.
 - **What I Learned:** In Express 4, `async` middleware functions do not automatically forward rejected promises to the centralized error handler unless wrapped in `try/catch` or an async wrapper; also, separating `select: false` at the Mongoose schema layer with explicit service-level sanitization prevents accidental credential leaks. Giving AI agents smaller, direct non-plan prompts prevents tool loops and conserves API quota.
+
+---
+
+### Activity 2: Frontend Utility Unit Tests (`formatters.js` & `severity.js`)
+- **Date:** 2026-12-12
+- **Context Given to Code0:** Instructed Code0 in Agent mode (non-plan) with exact file paths (`client/package.json`, `client/src/utils/formatters.js`, `client/src/utils/severity.js`) and strict boundaries not to touch `server/` or React components.
+- **What Code0 Suggested / Changed:**
+  - Installed `vitest@^2.1.9` as a `devDependency` in `client/package.json` (pinning to match `server/` instead of newer 5.x defaults) and added `"test": "vitest run"`.
+  - Created `client/tests/utils.test.js` with 19 unit tests covering `formatBytes`, `formatValue` (including `{ __driftType: 'unknown', raw }` rendering), `getApiErrorMessage` (nested `error.details`, message-only errors, and fallbacks), `SEVERITY_META`, and `FINDING_STATUS_META`.
+- **Independent Review Performed:**
+  - Read `client/package.json` and `client/tests/utils.test.js` completely to verify zero backend/component files were modified, assertions test actual edge cases (`0 B`, `null` vs `undefined`, `0` numeric value in `formatValue`), and Vitest version matches `server/`.
+  - Updated root `package.json` so `npm test` runs both `server` and `client` Vitest suites.
+- **Session Telemetry:**
+  - **Code0 Session Stats:** ~2m 56s duration, ~57k tokens, 10 tool calls (`94 / 50` OpenRouter daily free-model count — drastically lower overhead than Activity 1 because of exact file paths and non-plan direct execution).
+- **Tests / Verification Run:**
+  - Executed `npm --prefix client test`: **1 test file passed, 19/19 tests passed**.
+- **Final Outcome:** Frontend utility tests added, independently verified, and integrated into root test scripts.
+- **What I Learned:** Scoping Code0 prompts with exact input files and explicit non-plan constraints cuts tool calls by ~90% (from 102 down to 10) and eliminates reasoning loops; pinning test runner major versions across monorepo packages avoids environment mismatches.
