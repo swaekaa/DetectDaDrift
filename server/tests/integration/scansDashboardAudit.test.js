@@ -310,5 +310,43 @@ describe('Scans, Findings, Audit Logs, Dashboard & Report Export (E2E)', () => {
       findings: 0,
     });
   });
+
+  it('seeds multi-cloud demo workspace and returns 1d, 1w, and 1m trend ranges', async () => {
+    const authRes = await request(app).post('/api/auth/register').send({
+      name: 'DemoTester',
+      email: 'demotester@example.com',
+      password: 'Password123!',
+    });
+    const token = authRes.body.data.token;
+
+    const seedRes = await request(app)
+      .post('/api/demo/seed')
+      .set('Authorization', `Bearer ${token}`);
+    expect(seedRes.status).toBe(201);
+    expect(seedRes.body.data.projectsCreated).toBe(3);
+    expect(seedRes.body.data.scansCreated).toBe(7);
+
+    const [statsRes, dayRes, weekRes, monthRes] = await Promise.all([
+      request(app).get('/api/dashboard/stats').set('Authorization', `Bearer ${token}`),
+      request(app).get('/api/dashboard/trends?range=1d').set('Authorization', `Bearer ${token}`),
+      request(app).get('/api/dashboard/trends?range=1w').set('Authorization', `Bearer ${token}`),
+      request(app).get('/api/dashboard/trends?range=1m').set('Authorization', `Bearer ${token}`),
+    ]);
+
+    expect(statsRes.body.data.totals.projects).toBe(3);
+    expect(statsRes.body.data.byProvider.length).toBe(3);
+    expect(statsRes.body.data.openHighRiskFindings.length).toBeGreaterThan(0);
+    expect(statsRes.body.data.triageSummary.triagedCount).toBeGreaterThan(0);
+
+    expect(dayRes.body.data).toHaveLength(24);
+    expect(weekRes.body.data).toHaveLength(7);
+    expect(monthRes.body.data).toHaveLength(30);
+
+    const clearRes = await request(app)
+      .delete('/api/demo/seed')
+      .set('Authorization', `Bearer ${token}`);
+    expect(clearRes.status).toBe(200);
+    expect(clearRes.body.data.deletedProjects).toBe(3);
+  });
 });
 

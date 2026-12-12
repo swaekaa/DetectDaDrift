@@ -7,6 +7,7 @@ import scanRoutes from './scanRoutes.js';
 import findingRoutes from './findingRoutes.js';
 import auditRoutes from './auditRoutes.js';
 import dashboardRoutes from './dashboardRoutes.js';
+import demoRoutes from './demoRoutes.js';
 
 const router = Router();
 
@@ -18,6 +19,7 @@ router.use('/scans', scanRoutes);
 router.use('/findings', findingRoutes);
 router.use('/audit-logs', auditRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/demo', demoRoutes);
 
 export default router;
 

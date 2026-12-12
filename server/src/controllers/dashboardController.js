@@ -11,10 +11,12 @@ export async function getStats(req, res, next) {
 
 export async function getTrends(req, res, next) {
   try {
-    const trends = await getDashboardTrends(req.user._id, req.query.days);
+    const trends = await getDashboardTrends(req.user._id, {
+      days: req.query.days,
+      range: req.query.range,
+    });
     res.status(200).json({ success: true, data: trends });
   } catch (err) {
     next(err);
   }
 }
-
