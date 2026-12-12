@@ -1,5 +1,6 @@
 import { AppError } from '../utils/AppError.js';
 import Project from '../models/Project.js';
+import Snapshot from '../models/Snapshot.js';
 
 export async function listProjects(ownerId) {
   return Project.find({ owner: ownerId }).sort({ createdAt: -1 }).lean();
@@ -33,5 +34,8 @@ export async function updateProject(projectId, data) {
 }
 
 export async function deleteProject(projectId) {
-  await Project.findByIdAndDelete(projectId);
+  await Promise.all([
+    Snapshot.deleteMany({ projectId }),
+    Project.findByIdAndDelete(projectId),
+  ]);
 }
