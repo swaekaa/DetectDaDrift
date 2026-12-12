@@ -1,6 +1,7 @@
 import { useOutletContext } from 'react-router-dom';
 import { Settings as SettingsIcon, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import RiskRulesReference from '../components/drift/RiskRulesReference.jsx';
 
 export default function Settings() {
   const { health } = useOutletContext() || {};
@@ -54,6 +55,8 @@ export default function Settings() {
           </li>
         </ul>
       </div>
+
+      <RiskRulesReference />
 
       <div className="rounded-lg border border-borderSubtle bg-surface p-5">
         <div className="flex items-center gap-2">

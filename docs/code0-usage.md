@@ -62,3 +62,21 @@ This document records genuine development sessions assisted by the **Code0** (`f
   - Executed `npm --prefix client test`: **1 test file passed, 19/19 tests passed**.
 - **Final Outcome:** Frontend utility tests added, independently verified, and integrated into root test scripts.
 - **What I Learned:** Scoping Code0 prompts with exact input files and explicit non-plan constraints cuts tool calls by ~90% (from 102 down to 10) and eliminates reasoning loops; pinning test runner major versions across monorepo packages avoids environment mismatches.
+
+---
+
+### Activity 3: Deterministic Risk Rules Reference UI (`RiskRulesReference.jsx` & `Settings.jsx`)
+- **Date:** 2026-12-12
+- **Context Given to Code0:** Provided exact read targets (`server/src/services/risk/rules.js`, `client/src/components/drift/SeverityBadge.jsx`, `client/src/pages/Settings.jsx`) and asked Code0 in Agent mode to render a compact reference table of all 12 deterministic risk rules inside `Settings.jsx` without modifying backend files or other pages.
+- **What Code0 Suggested / Changed:**
+  - Created `client/src/components/drift/RiskRulesReference.jsx` listing all 12 rules in priority evaluation order, reusing `SeverityBadge` (with a `SeverityCell` helper showing `"High or Medium"` for context-dependent resource add/remove rules) and matching existing dark-SaaS Tailwind tokens.
+  - Updated `client/src/pages/Settings.jsx` to render `<RiskRulesReference />` between the "Platform Scope & Safety Guarantees" and "Live Backend Diagnostics" cards.
+- **Independent Review Performed:**
+  - Read `RiskRulesReference.jsx` and `Settings.jsx` line-by-line to verify all 12 rule IDs, evaluation order, and context-dependent escalations accurately match `server/src/services/risk/rules.js` (zero fabricated rules).
+  - Verified no backend files or unrelated pages were modified. (Noted minor literal backticks in `trigger` strings as harmless plain-text formatting.)
+- **Session Telemetry:**
+  - **Code0 Session Stats:** ~1m 37s duration, ~19k tokens, 9 tool calls (`103 / 50` OpenRouter daily free-model count).
+- **Tests / Verification Run:**
+  - Executed `npm --prefix client run build` (`vite build` succeeded, 2,289 modules transformed) and `npm --prefix client test` (**19/19 tests passed**).
+- **Final Outcome:** Engineers can inspect every deterministic severity rule directly from the Settings page.
+- **What I Learned:** Reusing existing UI primitives (`SeverityBadge`) and providing exact read targets keeps Code0 fast (`1m 37s`, `9 tools`) and keeps UI styling consistent across pages.
