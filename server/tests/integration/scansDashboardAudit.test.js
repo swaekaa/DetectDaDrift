@@ -202,6 +202,17 @@ describe('Scans, Findings, Audit Logs, Dashboard & Report Export (E2E)', () => {
       criticalFindings: 1,
       highFindings: 2,
     });
+    expect(statsRes.body.data.byChangeType).toMatchObject({
+      attribute_modified: 3,
+      resource_added: 1,
+    });
+    expect(statsRes.body.data.byStatus).toMatchObject({
+      open: 3,
+      acknowledged: 1,
+    });
+    expect(statsRes.body.data.byResourceType.length).toBeGreaterThan(0);
+    expect(statsRes.body.data.topRules.length).toBeGreaterThan(0);
+    expect(statsRes.body.data.scanTimeline).toHaveLength(1);
     expect(statsRes.body.data.recentScans).toHaveLength(1);
     expect(statsRes.body.data.projectSummaries[0].name).toBe('prod-core');
 

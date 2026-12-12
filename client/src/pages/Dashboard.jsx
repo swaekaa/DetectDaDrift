@@ -9,8 +9,9 @@ import {
 } from 'lucide-react';
 import { fetchDashboardStats, fetchDashboardTrends } from '../services/dashboardService.js';
 import DriftTrendChart from '../components/charts/DriftTrendChart.jsx';
-import SeverityBarChart from '../components/charts/SeverityBarChart.jsx';
+import ChangeTypeBarChart from '../components/charts/ChangeTypeBarChart.jsx';
 import SeverityDonutChart from '../components/charts/SeverityDonutChart.jsx';
+import TopRulesCard from '../components/charts/TopRulesCard.jsx';
 import LoadingSpinner from '../components/ui/LoadingSpinner.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import { formatDateTime, getApiErrorMessage } from '../utils/formatters.js';
@@ -18,6 +19,7 @@ import { formatDateTime, getApiErrorMessage } from '../utils/formatters.js';
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
   const [trends, setTrends] = useState([]);
+  const [hotspotTab, setHotspotTab] = useState('resources'); // 'resources' | 'projects'
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -65,18 +67,19 @@ export default function Dashboard() {
   }
 
   const totals = stats?.totals || {};
-  const bySeverity = stats?.bySeverity || {
-    critical: totals.criticalFindings || 0,
-    high: totals.highFindings || 0,
-    medium: 0,
-    low: 0,
-    info: 0,
-  };
+  const bySeverity = stats?.bySeverity || {};
+  const byChangeType = stats?.byChangeType || {};
+  const byStatus = stats?.byStatus || {};
+  const byResourceType = stats?.byResourceType || [];
+  const topRules = stats?.topRules || [];
+  const scanTimeline = stats?.scanTimeline || [];
   const projectSummaries = stats?.projectSummaries || [];
+
   const maxProjectFindings = Math.max(
     1,
     ...projectSummaries.map((p) => p.latestSummary?.totalFindings || 0)
   );
+  const maxResourceHits = Math.max(1, ...byResourceType.map((r) => r.count || 0));
 
   const kpiCards = [
     {
@@ -135,36 +138,88 @@ export default function Dashboard() {
         ))}
       </section>
 
-      {/* Middle Row: Spline Trend Chart + Horizontal Project Drift Bars */}
+      {/* Row 2: Scan Trajectory / Daily Trend + Hotspots (Resource Types | Projects) */}
       <section className="grid gap-5 lg:grid-cols-12">
         <div className="lg:col-span-8">
-          <DriftTrendChart data={trends} />
+          <DriftTrendChart dailyTrends={trends} scanTimeline={scanTimeline} />
         </div>
 
         <div className="rounded-2xl border border-borderSubtle bg-surface p-5 lg:col-span-4">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-ink">Drift by Project</h3>
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 text-xs">
+              <button
+                type="button"
+                onClick={() => setHotspotTab('resources')}
+                className={`font-semibold transition-colors ${
+                  hotspotTab === 'resources' ? 'text-ink' : 'text-inkMuted hover:text-ink'
+                }`}
+              >
+                Resource Types
+              </button>
+              <button
+                type="button"
+                onClick={() => setHotspotTab('projects')}
+                className={`font-semibold transition-colors ${
+                  hotspotTab === 'projects' ? 'text-ink' : 'text-inkMuted hover:text-ink'
+                }`}
+              >
+                By Project
+              </button>
+            </div>
             <Link to="/projects" className="text-[11px] text-inkMuted hover:text-ink">
               View all
             </Link>
           </div>
 
-          {projectSummaries.length === 0 ? (
+          {hotspotTab === 'resources' ? (
+            byResourceType.length === 0 ? (
+              <EmptyState
+                icon={ScanSearch}
+                title="No resource drift yet"
+                description="Run a scan to see which Terraform resource types drift most."
+              />
+            ) : (
+              <div className="space-y-3.5">
+                {byResourceType.map((item) => {
+                  const widthPct = Math.max(12, Math.round((item.count / maxResourceHits) * 100));
+                  return (
+                    <div key={item.resourceType}>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="truncate font-mono text-[11px] font-medium text-ink">
+                          {item.resourceType}
+                        </span>
+                        <span className="font-mono text-[11px] text-inkMuted">
+                          {item.count} {item.count === 1 ? 'finding' : 'findings'}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surfaceMuted">
+                        <div
+                          className="h-full rounded-full bg-[#B1E3FF]"
+                          style={{ width: `${widthPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )
+          ) : projectSummaries.length === 0 ? (
             <EmptyState
               icon={FolderGit2}
               title="No projects"
               description="Create a project to track drift."
             />
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               {projectSummaries.slice(0, 6).map((proj) => {
                 const count = proj.latestSummary?.totalFindings ?? 0;
-                const widthPct = count === 0 ? 6 : Math.max(12, Math.round((count / maxProjectFindings) * 100));
+                const widthPct =
+                  count === 0 ? 6 : Math.max(12, Math.round((count / maxProjectFindings) * 100));
                 return (
                   <Link
                     key={proj.projectId}
                     to={`/projects/${proj.projectId}`}
-                    className="block group"
+                    className="group block"
                   >
                     <div className="flex items-center justify-between text-xs">
                       <span className="truncate font-medium text-ink group-hover:underline">
@@ -188,88 +243,90 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Bottom Charts Row: Bar Chart + Donut Chart */}
+      {/* Row 3: Distinct Dimensions — Structural Change Types + Severity/Triage Donut */}
       <section className="grid gap-5 lg:grid-cols-2">
-        <SeverityBarChart bySeverity={bySeverity} />
-        <SeverityDonutChart bySeverity={bySeverity} />
+        <ChangeTypeBarChart byChangeType={byChangeType} />
+        <SeverityDonutChart bySeverity={bySeverity} byStatus={byStatus} />
       </section>
 
-      {/* Recent Scans Table (SnowUI Order List style) */}
-      <section className="rounded-2xl border border-borderSubtle bg-surface p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-xs font-semibold text-ink">Recent Scans</h3>
-          <Link to="/scans" className="text-xs font-medium text-inkMuted hover:text-ink">
-            All scans
-          </Link>
+      {/* Row 4: Top Triggered Risk Rules + Recent Scans */}
+      <section className="grid gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <TopRulesCard topRules={topRules} />
         </div>
 
-        {!stats?.recentScans?.length ? (
-          <EmptyState
-            icon={ScanSearch}
-            title="No scans executed yet"
-            description="Create a project, upload desired and observed snapshots, and run your first drift scan."
-            action={
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#95A4FC] px-3.5 py-2 text-xs font-semibold text-[#1C1C1C] hover:opacity-90"
-              >
-                <span>Go to Projects</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            }
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-borderSubtle text-[11px] font-medium text-inkMuted">
-                  <th className="pb-2.5 pr-4">Project</th>
-                  <th className="pb-2.5 pr-4">Resources</th>
-                  <th className="pb-2.5 pr-4">Findings</th>
-                  <th className="pb-2.5 pr-4">Date</th>
-                  <th className="pb-2.5 pr-4">Status</th>
-                  <th className="pb-2.5 text-right">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-borderSubtle">
-                {stats.recentScans.map((scan) => (
-                  <tr key={scan._id} className="hover:bg-surfaceMuted/50">
-                    <td className="py-3 pr-4 font-medium text-ink">
-                      {scan.projectId?.name || 'Project'}
-                    </td>
-                    <td className="py-3 pr-4 font-mono text-inkMuted">
-                      {scan.summary?.resourcesCompared ?? 0} compared
-                    </td>
-                    <td className="py-3 pr-4 font-mono text-ink">
-                      {scan.summary?.totalFindings ?? 0}{' '}
-                      <span className="text-inkMuted">
-                        ({scan.summary?.bySeverity?.critical ?? 0}C / {scan.summary?.bySeverity?.high ?? 0}H)
-                      </span>
-                    </td>
-                    <td className="py-3 pr-4 text-inkMuted">
-                      {formatDateTime(scan.completedAt || scan.createdAt)}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <span className="inline-flex items-center gap-1.5 capitalize text-emerald-500">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                        {scan.status}
-                      </span>
-                    </td>
-                    <td className="py-3 text-right">
-                      <Link
-                        to={`/scans/${scan._id}`}
-                        className="inline-flex items-center gap-1 font-medium text-ink hover:underline"
-                      >
-                        <span>Inspect</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <div className="rounded-2xl border border-borderSubtle bg-surface p-5 lg:col-span-7">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-xs font-semibold text-ink">Recent Scans</h3>
+            <Link to="/scans" className="text-xs font-medium text-inkMuted hover:text-ink">
+              All scans
+            </Link>
           </div>
-        )}
+
+          {!stats?.recentScans?.length ? (
+            <EmptyState
+              icon={ScanSearch}
+              title="No scans executed yet"
+              description="Create a project, upload desired and observed snapshots, and run your first drift scan."
+              action={
+                <Link
+                  to="/projects"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#95A4FC] px-3.5 py-2 text-xs font-semibold text-[#1C1C1C] hover:opacity-90"
+                >
+                  <span>Go to Projects</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              }
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-borderSubtle text-[11px] font-medium text-inkMuted">
+                    <th className="pb-2.5 pr-4">Project</th>
+                    <th className="pb-2.5 pr-4">Findings</th>
+                    <th className="pb-2.5 pr-4">Date</th>
+                    <th className="pb-2.5 pr-4">Status</th>
+                    <th className="pb-2.5 text-right">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-borderSubtle">
+                  {stats.recentScans.map((scan) => (
+                    <tr key={scan._id} className="hover:bg-surfaceMuted/50">
+                      <td className="py-3 pr-4 font-medium text-ink">
+                        {scan.projectId?.name || 'Project'}
+                      </td>
+                      <td className="py-3 pr-4 font-mono text-ink">
+                        {scan.summary?.totalFindings ?? 0}{' '}
+                        <span className="text-inkMuted">
+                          ({scan.summary?.bySeverity?.critical ?? 0}C / {scan.summary?.bySeverity?.high ?? 0}H)
+                        </span>
+                      </td>
+                      <td className="py-3 pr-4 text-inkMuted">
+                        {formatDateTime(scan.completedAt || scan.createdAt)}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span className="inline-flex items-center gap-1.5 capitalize text-emerald-500">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          {scan.status}
+                        </span>
+                      </td>
+                      <td className="py-3 text-right">
+                        <Link
+                          to={`/scans/${scan._id}`}
+                          className="inline-flex items-center gap-1 font-medium text-ink hover:underline"
+                        >
+                          <span>Inspect</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );

@@ -7,6 +7,17 @@ export async function getDashboardStats(userId) {
   const projects = await Project.find({ owner: userId }).sort({ createdAt: -1 }).lean();
   const projectIds = projects.map((p) => p._id);
 
+  const emptyChangeTypes = {
+    resource_added: 0,
+    resource_removed: 0,
+    attribute_added: 0,
+    attribute_removed: 0,
+    attribute_modified: 0,
+    type_mismatch: 0,
+    unknown_value: 0,
+  };
+  const emptyStatuses = { open: 0, acknowledged: 0, resolved: 0, ignored: 0 };
+
   if (projectIds.length === 0) {
     return {
       totals: {
@@ -18,6 +29,11 @@ export async function getDashboardStats(userId) {
         highFindings: 0,
       },
       bySeverity: { critical: 0, high: 0, medium: 0, low: 0, info: 0 },
+      byChangeType: emptyChangeTypes,
+      byStatus: emptyStatuses,
+      byResourceType: [],
+      topRules: [],
+      scanTimeline: [],
       recentScans: [],
       projectSummaries: [],
     };
@@ -27,6 +43,11 @@ export async function getDashboardStats(userId) {
     totalSnapshots,
     totalScans,
     severityAgg,
+    changeTypeAgg,
+    statusAgg,
+    resourceTypeAgg,
+    topRulesAgg,
+    scanTimelineRaw,
     recentScans,
     snapshotCountsByProject,
     scanCountsByProject,
@@ -38,6 +59,37 @@ export async function getDashboardStats(userId) {
       { $match: { projectId: { $in: projectIds } } },
       { $group: { _id: '$severity', count: { $sum: 1 } } },
     ]),
+    DriftFinding.aggregate([
+      { $match: { projectId: { $in: projectIds } } },
+      { $group: { _id: '$changeType', count: { $sum: 1 } } },
+    ]),
+    DriftFinding.aggregate([
+      { $match: { projectId: { $in: projectIds } } },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]),
+    DriftFinding.aggregate([
+      { $match: { projectId: { $in: projectIds } } },
+      { $group: { _id: '$resourceType', count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: 6 },
+    ]),
+    DriftFinding.aggregate([
+      { $match: { projectId: { $in: projectIds } } },
+      {
+        $group: {
+          _id: '$ruleId',
+          count: { $sum: 1 },
+          severity: { $first: '$severity' },
+        },
+      },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: 6 },
+    ]),
+    Scan.find({ projectId: { $in: projectIds }, status: 'completed' })
+      .populate('projectId', 'name')
+      .sort({ createdAt: -1 })
+      .limit(12)
+      .lean(),
     Scan.find({ projectId: { $in: projectIds } })
       .populate('projectId', 'name provider environment')
       .sort({ createdAt: -1 })
@@ -74,6 +126,42 @@ export async function getDashboardStats(userId) {
     totalFindings += row.count;
   }
 
+  const byChangeType = { ...emptyChangeTypes };
+  for (const row of changeTypeAgg) {
+    if (row._id in byChangeType) {
+      byChangeType[row._id] = row.count;
+    }
+  }
+
+  const byStatus = { ...emptyStatuses };
+  for (const row of statusAgg) {
+    if (row._id in byStatus) {
+      byStatus[row._id] = row.count;
+    }
+  }
+
+  const byResourceType = resourceTypeAgg.map((r) => ({
+    resourceType: r._id,
+    count: r.count,
+  }));
+
+  const topRules = topRulesAgg.map((r) => ({
+    ruleId: r._id,
+    count: r.count,
+    severity: r.severity,
+  }));
+
+  const scanTimeline = [...scanTimelineRaw].reverse().map((s, idx) => ({
+    scanId: s._id,
+    label: `#${idx + 1} ${s.projectId?.name || 'scan'}`,
+    projectName: s.projectId?.name || 'Project',
+    totalFindings: s.summary?.totalFindings ?? 0,
+    highRisk:
+      (s.summary?.bySeverity?.critical ?? 0) + (s.summary?.bySeverity?.high ?? 0),
+    resourcesCompared: s.summary?.resourcesCompared ?? 0,
+    completedAt: s.completedAt || s.createdAt,
+  }));
+
   const snapMap = new Map(snapshotCountsByProject.map((r) => [r._id.toString(), r.count]));
   const scanMap = new Map(scanCountsByProject.map((r) => [r._id.toString(), r.count]));
   const latestMap = new Map(latestScansByProject.map((r) => [r._id.toString(), r]));
@@ -104,6 +192,11 @@ export async function getDashboardStats(userId) {
       highFindings: bySeverity.high,
     },
     bySeverity,
+    byChangeType,
+    byStatus,
+    byResourceType,
+    topRules,
+    scanTimeline,
     recentScans,
     projectSummaries,
   };
@@ -165,4 +258,3 @@ export async function getDashboardTrends(userId, days = 14) {
 
   return Array.from(buckets.values());
 }
-
