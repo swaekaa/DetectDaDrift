@@ -80,3 +80,20 @@ This document records genuine development sessions assisted by the **Code0** (`f
   - Executed `npm --prefix client run build` (`vite build` succeeded, 2,289 modules transformed) and `npm --prefix client test` (**19/19 tests passed**).
 - **Final Outcome:** Engineers can inspect every deterministic severity rule directly from the Settings page.
 - **What I Learned:** Reusing existing UI primitives (`SeverityBadge`) and providing exact read targets keeps Code0 fast (`1m 37s`, `9 tools`) and keeps UI styling consistent across pages.
+
+---
+
+### Activity 4: Report Exporter Unit Tests (`reportExporter.test.js`)
+- **Date:** 2026-12-12
+- **Context Given to Code0:** Provided exact read targets (`server/src/services/reporting/reportExporter.js` and `server/tests/unit/driftEngineAndRisk.test.js`) and requested standalone unit tests for `buildScanReport` covering JSON, Markdown, and empty-findings edge cases without touching any source files.
+- **What Code0 Suggested / Changed:**
+  - Created `server/tests/unit/reportExporter.test.js` with 9 unit tests validating default JSON output (`comparisonMode: 'snapshot_comparison'`, metadata, nested object/null serialization), Markdown output (headers, summary table counts, severity headings, compact JSON/null formatting), and empty-findings handling.
+- **Independent Review Performed:**
+  - Read `server/tests/unit/reportExporter.test.js` completely and checked `git status` to verify no source files (`reportExporter.js`, other backend modules, or `client/`) were altered.
+  - Confirmed assertions verify real contract invariants including `comparisonMode === 'snapshot_comparison'` and Markdown no-drift fallback text.
+- **Session Telemetry:**
+  - **Code0 Session Stats:** ~40s duration, ~24k tokens, 6 tool calls (`109 / 50` OpenRouter daily free-model count).
+- **Tests / Verification Run:**
+  - Executed `npm test`: **7 server test files passed (43/43 tests)** and **1 client test file passed (19/19 tests)** — **62/62 total tests passed**.
+- **Final Outcome:** All 4 planned Code0 development activities are completed, independently reviewed, and verified.
+- **What I Learned:** Designing pure report formatting functions decoupled from Express `res` makes exhaustive edge-case testing trivial (`17ms` execution) and prevents regressions in downloadable compliance artifacts.
