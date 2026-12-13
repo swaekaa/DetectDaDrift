@@ -134,6 +134,39 @@ npm run build       # Production Vite bundle check
 
 ---
 
+## Screenshots & Walkthrough
+
+### Animated Walkthrough (`drift`)
+![drift Walkthrough](docs/screenshots/walkthrough.gif)
+
+### 1. Overview Dashboard & Multi-Dimensional Analytics (Dark Mode)
+| Overview KPIs, `1M` Drift Activity & Hotspots | Structural Change Types, Severity, Triage & Risk Queue |
+| :---: | :---: |
+| ![Overview Top](docs/screenshots/01-overview-dark-top.jpg) | ![Overview Analytics](docs/screenshots/02-overview-dark-analytics.jpg) |
+
+### 2. Project Management & Immutable Snapshot Ingestion
+| Infrastructure Projects | Create Project Modal |
+| :---: | :---: |
+| ![Projects](docs/screenshots/03-projects-dark.png) | ![Create Project](docs/screenshots/04-create-project-modal.png) |
+
+| Project Workspace & HCL2 Upload | Immutable Snapshot History & Scan Runner |
+| :---: | :---: |
+| ![Project Upload](docs/screenshots/05-project-workspace-upload.jpg) | ![Snapshot History](docs/screenshots/06-project-snapshot-history.jpg) |
+
+### 3. Deterministic Drift Results & Finding Triage
+| Scan Results & Findings Table | Side-by-Side Diff & Remediation Modal |
+| :---: | :---: |
+| ![Scan Results](docs/screenshots/07-scan-results.jpg) | ![Finding Diff Modal](docs/screenshots/08-finding-diff-modal.png) |
+
+### 4. Scan History, Audit Logs & Risk Rules Reference (Light Mode)
+| Scan History | Immutable Audit Logs |
+| :---: | :---: |
+| ![Scan History](docs/screenshots/09-scans-history-light.png) | ![Audit Logs](docs/screenshots/10-audit-logs-light.jpg) |
+
+![Settings & Deterministic Risk Rules Reference](docs/screenshots/11-settings-risk-rules-light.jpg)
+
+---
+
 ## Deployment Notes (Render + Vercel)
 
 - **Backend (Render):** Blueprint provided in [render.yaml](render.yaml) (`rootDir: server`, `npm install`, `npm start`, health check `/api/health`). Set `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` (your Vercel URL) in Render environment variables.
