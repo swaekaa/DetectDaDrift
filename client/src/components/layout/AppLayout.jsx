@@ -58,7 +58,6 @@ export default function AppLayout() {
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        projectSummaries={railData.projectSummaries}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">

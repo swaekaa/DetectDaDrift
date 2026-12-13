@@ -22,7 +22,7 @@ const workspaceNav = [
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
-export default function Sidebar({ isOpen, onClose, projectSummaries = [] }) {
+export default function Sidebar({ isOpen, onClose }) {
   const { user, logout } = useAuth();
 
   return (
@@ -63,39 +63,6 @@ export default function Sidebar({ isOpen, onClose, projectSummaries = [] }) {
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto px-1">
-          {/* Quick Links (SnowUI Favorites/Recently feel using real projects) */}
-          <div>
-            <div className="flex items-center gap-3 px-2 text-[11px] font-medium text-inkMuted">
-              <span className="text-ink">Quick Access</span>
-              <span>Recent</span>
-            </div>
-            <ul className="mt-2 space-y-1">
-              <li>
-                <NavLink
-                  to="/"
-                  end
-                  onClick={onClose}
-                  className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-xs text-ink hover:bg-surface"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-inkMuted/60" />
-                  <span>Overview</span>
-                </NavLink>
-              </li>
-              {projectSummaries.slice(0, 2).map((proj) => (
-                <li key={proj.projectId}>
-                  <NavLink
-                    to={`/projects/${proj.projectId}`}
-                    onClick={onClose}
-                    className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-xs text-inkMuted hover:bg-surface hover:text-ink"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-inkMuted/60" />
-                    <span className="truncate">{proj.name}</span>
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           {/* Dashboards */}
           <div>
             <p className="px-2 text-[11px] font-medium text-inkMuted">Dashboards</p>
