@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { useTheme } from '../../context/ThemeContext.jsx';
 
@@ -10,23 +9,12 @@ const SEVERITY_ENTRIES = [
   { key: 'info', label: 'Info', color: '#A8C5DA' },
 ];
 
-const STATUS_ENTRIES = [
-  { key: 'open', label: 'Open', color: '#95A4FC' },
-  { key: 'acknowledged', label: 'Acknowledged', color: '#B1E3FF' },
-  { key: 'resolved', label: 'Resolved', color: '#BAEDBD' },
-  { key: 'ignored', label: 'Ignored', color: '#A8C5DA' },
-];
-
-export default function SeverityDonutChart({ bySeverity = {}, byStatus = {} }) {
+export default function SeverityDonutChart({ bySeverity = {} }) {
   const { theme } = useTheme();
-  const [view, setView] = useState('severity'); // 'severity' | 'status'
 
-  const entries = view === 'severity' ? SEVERITY_ENTRIES : STATUS_ENTRIES;
-  const source = view === 'severity' ? bySeverity : byStatus;
-
-  const rows = entries.map((item) => ({
+  const rows = SEVERITY_ENTRIES.map((item) => ({
     ...item,
-    value: source[item.key] || 0,
+    value: bySeverity[item.key] || 0,
   }));
 
   const total = rows.reduce((sum, r) => sum + r.value, 0);
@@ -35,32 +23,16 @@ export default function SeverityDonutChart({ bySeverity = {}, byStatus = {} }) {
   return (
     <div className="rounded-2xl border border-borderSubtle bg-surface p-5">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 text-xs">
-          <button
-            type="button"
-            onClick={() => setView('severity')}
-            className={`font-semibold transition-colors ${
-              view === 'severity' ? 'text-ink' : 'text-inkMuted hover:text-ink'
-            }`}
-          >
-            By Severity
-          </button>
-          <button
-            type="button"
-            onClick={() => setView('status')}
-            className={`font-semibold transition-colors ${
-              view === 'status' ? 'text-ink' : 'text-inkMuted hover:text-ink'
-            }`}
-          >
-            Triage Status
-          </button>
+        <div>
+          <h3 className="text-xs font-semibold text-ink">Severity Distribution</h3>
+          <p className="text-[11px] text-inkMuted">Proportion across risk levels</p>
         </div>
         <span className="font-mono text-[11px] text-inkMuted">{total} total</span>
       </div>
 
       {total === 0 ? (
         <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-borderSubtle bg-canvas/40 text-xs text-inkMuted">
-          Run a drift scan to inspect proportions.
+          Run a drift scan to inspect severity proportions.
         </div>
       ) : (
         <div className="grid items-center gap-4 sm:grid-cols-2">
@@ -71,8 +43,8 @@ export default function SeverityDonutChart({ bySeverity = {}, byStatus = {} }) {
                   data={nonZero}
                   dataKey="value"
                   nameKey="label"
-                  innerRadius={44}
-                  outerRadius={70}
+                  innerRadius={42}
+                  outerRadius={66}
                   paddingAngle={4}
                   stroke="none"
                 >

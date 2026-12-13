@@ -19,6 +19,7 @@ import {
 import DriftTrendChart from '../components/charts/DriftTrendChart.jsx';
 import ChangeTypeBarChart from '../components/charts/ChangeTypeBarChart.jsx';
 import SeverityDonutChart from '../components/charts/SeverityDonutChart.jsx';
+import TriageStatusChart from '../components/charts/TriageStatusChart.jsx';
 import TopRulesCard from '../components/charts/TopRulesCard.jsx';
 import SeverityBadge from '../components/drift/SeverityBadge.jsx';
 import LoadingSpinner from '../components/ui/LoadingSpinner.jsx';
@@ -385,10 +386,14 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Row 3: Distinct Dimensions — Structural Change Types + Severity/Triage Donut */}
-      <section className="grid gap-5 lg:grid-cols-2">
+      {/* Row 3: Distinct Dimensions — Change Types + Severity Donut + Triage & Resolution */}
+      <section className="grid gap-5 lg:grid-cols-3">
         <ChangeTypeBarChart byChangeType={byChangeType} />
-        <SeverityDonutChart bySeverity={bySeverity} byStatus={byStatus} />
+        <SeverityDonutChart bySeverity={bySeverity} />
+        <TriageStatusChart
+          byStatus={byStatus}
+          triagedRatePct={triageSummary.triagedRatePct ?? 0}
+        />
       </section>
 
       {/* Row 4: Top Triggered Rules + Open High-Risk Queue */}
