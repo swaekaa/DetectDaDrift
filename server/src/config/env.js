@@ -10,13 +10,22 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
 const parseCorsOrigins = (rawOrigin) => {
-  if (!rawOrigin) {
-    return ['http://localhost:5173'];
-  }
-  return rawOrigin
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  const origins = rawOrigin
+    ? rawOrigin
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+    : ['http://localhost:5173'];
+
+  const vercelHosts = [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]
+    .filter(Boolean)
+    .map((host) => (host.startsWith('http') ? host : `https://${host}`));
+
+  return Array.from(new Set([...origins, ...vercelHosts]));
 };
 
 export const env = {
@@ -29,4 +38,3 @@ export const env = {
     (process.env.NODE_ENV === 'test' ? 'test-jwt-secret-only-for-tests' : ''),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
 };
-

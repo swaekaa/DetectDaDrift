@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env.js';
+import { ensureDatabaseConnected } from './config/database.js';
 import apiRoutes from './routes/index.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 
@@ -29,12 +30,24 @@ if (env.nodeEnv !== 'test') {
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+// Lazily establish MongoDB connection for serverless runtimes (e.g. Vercel Express)
+app.use('/api', async (_req, _res, next) => {
+  try {
+    if (env.nodeEnv !== 'test') {
+      await ensureDatabaseConnected();
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.get('/', (_req, res) => {
   res.status(200).json({
     success: true,
     data: {
       service: 'DetectDaDrift API',
-      product: 'DriftDetect',
+      product: 'drift',
       healthEndpoint: '/api/health',
       frontendUrl: env.clientUrls[0] || 'http://localhost:5173',
     },
@@ -47,4 +60,3 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 export default app;
-

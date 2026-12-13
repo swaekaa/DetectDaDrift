@@ -167,10 +167,11 @@ npm run build       # Production Vite bundle check
 
 ---
 
-## Deployment Notes (Render + Vercel)
+## Deployment Notes (Vercel Multi-Service or Render + Vercel)
 
-- **Backend (Render):** Blueprint provided in [render.yaml](render.yaml) (`rootDir: server`, `npm install`, `npm start`, health check `/api/health`). Set `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` (your Vercel URL) in Render environment variables.
-- **Frontend (Vercel):** Set root directory to `client`, build command `npm run build`, output directory `dist`, and `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api`. [client/vercel.json](client/vercel.json) handles SPA client-side route rewrites.
+- **Single-Project Vercel Services ([vercel.json](vercel.json)):** Import the repo root into Vercel; `client` (Vite) is served at `/` and `server` (Express entrypoint `src/app.js`) is routed at `/api/*` on the same domain. Set `MONGODB_URI`, `JWT_SECRET`, and `JWT_EXPIRES_IN=1d` in Vercel Environment Variables (`VITE_API_BASE_URL` defaults to `/api` automatically).
+- **Standalone Backend (Render):** Blueprint provided in [render.yaml](render.yaml) (`rootDir: server`, `npm install`, `npm start`, health check `/api/health`). Set `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` (your Vercel URL) in Render environment variables.
+- **Standalone Frontend (Vercel):** Set root directory to `client`, build command `npm run build`, output directory `dist`, and `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api`. [client/vercel.json](client/vercel.json) handles SPA client-side route rewrites.
 
 ---
 

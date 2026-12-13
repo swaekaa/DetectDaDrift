@@ -9,12 +9,17 @@ const READY_STATE_LABELS = {
 };
 
 let lastConnectionError = null;
+let connectionPromise = null;
 
 /**
  * Connect to MongoDB if MONGODB_URI is configured.
- * Allows the API server to boot even before database credentials are provided.
+ * Caches the in-flight promise so serverless cold starts share one connection attempt.
  */
 export async function connectDatabase() {
+  if (mongoose.connection.readyState === 1) {
+    return { connected: true, reason: null };
+  }
+
   if (!env.mongoUri) {
     lastConnectionError = 'MONGODB_URI is not configured';
     console.warn(
@@ -23,18 +28,37 @@ export async function connectDatabase() {
     return { connected: false, reason: lastConnectionError };
   }
 
-  try {
-    await mongoose.connect(env.mongoUri, {
-      serverSelectionTimeoutMS: 5000,
-    });
-    lastConnectionError = null;
-    console.info(`[database] Connected to MongoDB (${mongoose.connection.name})`);
-    return { connected: true, reason: null };
-  } catch (error) {
-    lastConnectionError = error.message;
-    console.error(`[database] Failed to connect to MongoDB: ${error.message}`);
-    return { connected: false, reason: error.message };
+  if (!connectionPromise) {
+    connectionPromise = mongoose
+      .connect(env.mongoUri, {
+        serverSelectionTimeoutMS: 5000,
+      })
+      .then(() => {
+        lastConnectionError = null;
+        console.info(`[database] Connected to MongoDB (${mongoose.connection.name})`);
+        return { connected: true, reason: null };
+      })
+      .catch((error) => {
+        lastConnectionError = error.message;
+        console.error(`[database] Failed to connect to MongoDB: ${error.message}`);
+        return { connected: false, reason: error.message };
+      })
+      .finally(() => {
+        connectionPromise = null;
+      });
   }
+
+  return connectionPromise;
+}
+
+/**
+ * Ensure MongoDB connection is established before handling serverless requests.
+ */
+export async function ensureDatabaseConnected() {
+  if (mongoose.connection.readyState === 1 || !env.mongoUri) {
+    return;
+  }
+  await connectDatabase();
 }
 
 export function getDatabaseStatus() {
@@ -55,4 +79,3 @@ export function getDatabaseStatus() {
         : 'MONGODB_URI is not configured. Database-dependent operations are unavailable.',
   };
 }
-
