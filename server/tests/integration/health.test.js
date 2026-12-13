@@ -40,5 +40,21 @@ describe('API Health & Error Handling', () => {
       },
     });
   });
+
+  it('allows same-host Vercel origins and rejects untrusted third-party origins', async () => {
+    const sameHost = await request(app)
+      .get('/api/health')
+      .set('Host', 'drift-ed.vercel.app')
+      .set('Origin', 'https://drift-ed.vercel.app');
+    expect(sameHost.status).toBe(200);
+    expect(sameHost.headers['access-control-allow-origin']).toBe('https://drift-ed.vercel.app');
+
+    const untrusted = await request(app)
+      .get('/api/health')
+      .set('Host', 'drift-ed.vercel.app')
+      .set('Origin', 'https://untrusted.example.com');
+    expect(untrusted.status).toBe(403);
+    expect(untrusted.body.error.code).toBe('CORS_FORBIDDEN');
+  });
 });
 

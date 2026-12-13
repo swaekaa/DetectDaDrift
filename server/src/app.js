@@ -5,21 +5,37 @@ import morgan from 'morgan';
 import { env } from './config/env.js';
 import { ensureDatabaseConnected } from './config/database.js';
 import apiRoutes from './routes/index.js';
+import { AppError } from './utils/AppError.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 
 const app = express();
 
+function isAllowedOrigin(origin, req) {
+  if (!origin) return true;
+  if (env.clientUrls.includes(origin)) return true;
+
+  try {
+    const parsedOrigin = new URL(origin);
+    const forwardedHost = (req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+    const requestHost = forwardedHost || req.headers.host || '';
+    if (requestHost && parsedOrigin.host === requestHost) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+
+  return false;
+}
+
 app.use(helmet());
 app.use(
-  cors({
-    origin(origin, callback) {
-      // Allow requests with no Origin header (e.g., curl, server-to-server, Supertest)
-      if (!origin || env.clientUrls.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`Origin ${origin} is not allowed by CORS`));
-    },
-    credentials: true,
+  cors((req, callback) => {
+    const origin = req.headers.origin;
+    if (isAllowedOrigin(origin, req)) {
+      return callback(null, { origin: true, credentials: true });
+    }
+    return callback(new AppError(`Origin ${origin} is not allowed by CORS`, 403, 'CORS_FORBIDDEN'));
   })
 );
 
