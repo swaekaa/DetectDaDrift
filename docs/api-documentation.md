@@ -3,6 +3,7 @@
 Base URL: `/api`  
 Response envelope:
 - **Success:** `{ "success": true, "data": ..., "meta": { ... } }`
+- **Paginated lists:** `data` contains the page's array of items, and `meta` contains `{ page, limit, total, totalPages }`.
 - **Error:** `{ "success": false, "error": { "code": "...", "message": "...", "details": [...] } }`
 
 ---
@@ -54,7 +55,7 @@ All project routes require `Authorization: Bearer <token>`. Single-project route
 | `GET` | `/api/projects/:projectId/scans` | JWT + Owner | Paginated scans for project. |
 | `GET` | `/api/scans` | JWT | Paginated scans across all user projects. |
 | `GET` | `/api/scans/:scanId` | JWT + Owner | Scan details with populated snapshot metadata. |
-| `GET` | `/api/scans/:scanId/findings` | JWT + Owner | Paginated findings (`?severity=&changeType=&status=&resourceId=&page=1&limit=25`). |
+| `GET` | `/api/scans/:scanId/findings` | JWT + Owner | Paginated findings (`?severity=&changeType=&status=&resourceId=&page=1&limit=25`). Returns `data: Finding[]` and `meta: { page, limit, total, totalPages }`. |
 | `PATCH` | `/api/findings/:findingId` | JWT + Owner | `{ status: 'open' \| 'acknowledged' \| 'resolved' \| 'ignored' }`. |
 | `GET` | `/api/scans/:scanId/export` | JWT + Owner | Download scan report (`?format=json\|markdown`). |
 

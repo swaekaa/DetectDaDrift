@@ -7,7 +7,7 @@ async function startServer() {
 
   app.listen(env.port, () => {
     console.info(
-      `[server] DetectDaDrift API listening on http://localhost:${env.port} (${env.nodeEnv})`
+      `[server] drift API listening on http://localhost:${env.port} (${env.nodeEnv})`
     );
   });
 }

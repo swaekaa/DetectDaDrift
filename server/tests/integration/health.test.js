@@ -8,7 +8,8 @@ describe('API Health & Error Handling', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.service).toBe('DetectDaDrift API');
+    expect(res.body.data.service).toBe('drift API');
+    expect(res.body.data.product).toBe('drift');
     expect(res.body.data.healthEndpoint).toBe('/api/health');
   });
 
@@ -17,7 +18,8 @@ describe('API Health & Error Handling', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data.service).toBe('DetectDaDrift API');
+    expect(res.body.data.service).toBe('drift API');
+    expect(res.body.data.product).toBe('drift');
     expect(['ok', 'degraded']).toContain(res.body.data.status);
     expect(res.body.data.database).toMatchObject({
       configured: expect.any(Boolean),
@@ -41,7 +43,15 @@ describe('API Health & Error Handling', () => {
     });
   });
 
-  it('allows same-host Vercel origins and rejects untrusted third-party origins', async () => {
+  it('allows same-host Vercel origins (including OPTIONS preflight) and rejects untrusted third-party origins', async () => {
+    const preflight = await request(app)
+      .options('/api/auth/login')
+      .set('Host', 'drift-ed.vercel.app')
+      .set('Origin', 'https://drift-ed.vercel.app')
+      .set('Access-Control-Request-Method', 'POST');
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers['access-control-allow-origin']).toBe('https://drift-ed.vercel.app');
+
     const sameHost = await request(app)
       .get('/api/health')
       .set('Host', 'drift-ed.vercel.app')

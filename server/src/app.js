@@ -62,8 +62,9 @@ app.get('/', (_req, res) => {
   res.status(200).json({
     success: true,
     data: {
-      service: 'DetectDaDrift API',
+      service: 'drift API',
       product: 'drift',
+      repository: 'DetectDaDrift',
       healthEndpoint: '/api/health',
       frontendUrl: env.clientUrls[0] || 'http://localhost:5173',
     },

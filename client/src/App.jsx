@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
@@ -35,6 +35,10 @@ const router = createBrowserRouter([
         index: true,
         element: <Dashboard />,
         handle: { title: 'Overview' },
+      },
+      {
+        path: 'dashboard',
+        element: <Navigate to="/" replace />,
       },
       {
         path: 'projects',

@@ -39,7 +39,7 @@ export async function downloadScanReport(scanId, format = 'json') {
   const url = window.URL.createObjectURL(new Blob([response.data]));
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', `driftdetect-scan-${scanId}.${ext}`);
+  link.setAttribute('download', `drift-scan-${scanId}.${ext}`);
   document.body.appendChild(link);
   link.click();
   link.remove();

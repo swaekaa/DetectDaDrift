@@ -18,7 +18,7 @@ export function buildScanReport({
 }) {
   if (format === 'markdown') {
     const lines = [
-      `# DriftDetect Scan Report`,
+      `# drift Scan Report`,
       ``,
       `- **Project:** ${project.name} (${project.provider} / ${project.environment})`,
       `- **Scan ID:** ${scan._id}`,
@@ -64,14 +64,14 @@ export function buildScanReport({
 
     return {
       contentType: 'text/markdown; charset=utf-8',
-      filename: `driftdetect-scan-${scan._id}.md`,
+      filename: `drift-scan-${scan._id}.md`,
       body: lines.join('\n'),
     };
   }
 
   return {
     contentType: 'application/json; charset=utf-8',
-    filename: `driftdetect-scan-${scan._id}.json`,
+    filename: `drift-scan-${scan._id}.json`,
     body: JSON.stringify(
       {
         reportVersion: '1.0',

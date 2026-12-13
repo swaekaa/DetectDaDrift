@@ -7,8 +7,9 @@ export function getHealthStatus(_req, res) {
   res.status(200).json({
     success: true,
     data: {
-      service: 'DetectDaDrift API',
-      product: 'DriftDetect',
+      service: 'drift API',
+      product: 'drift',
+      repository: 'DetectDaDrift',
       status: database.connected ? 'ok' : 'degraded',
       environment: env.nodeEnv,
       timestamp: new Date().toISOString(),

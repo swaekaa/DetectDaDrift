@@ -136,13 +136,31 @@ describe('Scans, Findings, Audit Logs, Dashboard & Report Export (E2E)', () => {
     expect(listScansRes.status).toBe(200);
     expect(listScansRes.body.data).toHaveLength(1);
 
-    // 3. Fetch findings (all & filtered by critical)
+    // 3. Fetch findings (all, paginated, & filtered by critical)
     const findingsRes = await request(app)
       .get(`/api/scans/${scanId}/findings`)
       .set('Authorization', `Bearer ${token}`);
     expect(findingsRes.status).toBe(200);
     expect(findingsRes.body.data).toHaveLength(4);
     expect(findingsRes.body.data[0].severity).toBe('critical');
+    expect(findingsRes.body.meta).toEqual({
+      page: 1,
+      limit: 25,
+      total: 4,
+      totalPages: 1,
+    });
+
+    const findingsPage2 = await request(app)
+      .get(`/api/scans/${scanId}/findings?page=2&limit=2`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(findingsPage2.status).toBe(200);
+    expect(findingsPage2.body.data).toHaveLength(2);
+    expect(findingsPage2.body.meta).toEqual({
+      page: 2,
+      limit: 2,
+      total: 4,
+      totalPages: 2,
+    });
 
     const criticalRes = await request(app)
       .get(`/api/scans/${scanId}/findings?severity=critical`)
@@ -173,7 +191,7 @@ describe('Scans, Findings, Audit Logs, Dashboard & Report Export (E2E)', () => {
       .get(`/api/scans/${scanId}/export?format=markdown`)
       .set('Authorization', `Bearer ${token}`);
     expect(mdExport.status).toBe(200);
-    expect(mdExport.text).toContain('# DriftDetect Scan Report');
+    expect(mdExport.text).toContain('# drift Scan Report');
     expect(mdExport.text).toContain('SEC_PUBLIC_ACCESS_ENABLED');
 
     // 6. Audit logs capture full lifecycle

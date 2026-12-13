@@ -100,7 +100,7 @@ describe('buildScanReport - JSON (default)', () => {
 
     expect(result.contentType).toBe('application/json; charset=utf-8');
     expect(result.contentType).toContain('application/json');
-    expect(result.filename).toBe(`driftdetect-scan-${SCAN_ID}.json`);
+    expect(result.filename).toBe(`drift-scan-${SCAN_ID}.json`);
   });
 
   it('serializes comparisonMode, project/scan/snapshot metadata, and findings', () => {
@@ -206,8 +206,8 @@ describe('buildScanReport - Markdown', () => {
 
     expect(result.contentType).toBe('text/markdown; charset=utf-8');
     expect(result.contentType).toContain('text/markdown');
-    expect(result.filename).toBe(`driftdetect-scan-${SCAN_ID}.md`);
-    expect(result.body).toContain('# DriftDetect Scan Report');
+    expect(result.filename).toBe(`drift-scan-${SCAN_ID}.md`);
+    expect(result.body).toContain('# drift Scan Report');
   });
 
   it('includes project/scan/snapshot metadata and summary table counts', () => {
@@ -300,7 +300,7 @@ describe('buildScanReport - Markdown', () => {
     });
 
     expect(result.contentType).toContain('text/markdown');
-    expect(result.filename).toBe(`driftdetect-scan-${SCAN_ID}.md`);
+    expect(result.filename).toBe(`drift-scan-${SCAN_ID}.md`);
     expect(result.body).toContain(
       'No configuration drift detected between the selected snapshots.'
     );
