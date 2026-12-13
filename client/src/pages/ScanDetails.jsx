@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useOutletContext, useParams } from 'react-router-dom';
+import { Link, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Download,
@@ -23,6 +23,7 @@ import { formatDateTime, formatValue, getApiErrorMessage } from '../utils/format
 
 export default function ScanDetails() {
   const { scanId } = useParams();
+  const [searchParams] = useSearchParams();
   const { refreshWorkspaceMeta } = useOutletContext() || {};
 
   const [scan, setScan] = useState(null);
@@ -30,8 +31,8 @@ export default function ScanDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [severityFilter, setSeverityFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  const [severityFilter, setSeverityFilter] = useState(() => searchParams.get('severity') || '');
+  const [statusFilter, setStatusFilter] = useState(() => searchParams.get('status') || '');
   const [resourceFilter, setResourceFilter] = useState('');
 
   const [selectedFinding, setSelectedFinding] = useState(null);

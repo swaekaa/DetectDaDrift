@@ -139,30 +139,39 @@ export default function Dashboard() {
   const maxResourceHits = Math.max(1, ...byResourceType.map((r) => r.count || 0));
   const maxProviderHits = Math.max(1, ...byProvider.map((p) => p.findings || 0));
 
+  const latestSnapshotProject =
+    projectSummaries.find((p) => p.snapshotCount > 0)?.projectId ||
+    projectSummaries[0]?.projectId;
+  const latestHighRiskScanId = openHighRiskFindings[0]?.scanId;
+
   const kpiCards = [
     {
       label: 'Projects',
       value: totals.projects ?? 0,
       sub: `${byProvider.length} provider${byProvider.length === 1 ? '' : 's'}`,
       bg: 'bg-[#E3F5FF]',
+      to: '/projects',
     },
     {
       label: 'Snapshots',
       value: totals.snapshots ?? 0,
       sub: `${triageSummary.resourcesCovered ?? 0} resources covered`,
       bg: 'bg-[#E5ECF6]',
+      to: latestSnapshotProject ? `/projects/${latestSnapshotProject}` : '/projects',
     },
     {
       label: 'Scans Run',
       value: totals.scans ?? 0,
       sub: `${totals.findings ?? 0} total findings`,
       bg: 'bg-[#E3F5FF]',
+      to: '/scans',
     },
     {
       label: 'Open High Risk',
       value: triageSummary.openHighRisk ?? 0,
       sub: `${triageSummary.triagedRatePct ?? 0}% triaged`,
       bg: 'bg-[#E5ECF6]',
+      to: latestHighRiskScanId ? `/scans/${latestHighRiskScanId}?status=open` : '/scans',
     },
   ];
 
@@ -216,12 +225,16 @@ export default function Dashboard() {
 
       {/* Row 1: SnowUI Pastel KPI Cards */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {kpiCards.map(({ label, value, sub, bg }) => (
-          <div
+        {kpiCards.map(({ label, value, sub, bg, to }) => (
+          <Link
             key={label}
-            className={`rounded-2xl ${bg} p-5 text-[#1C1C1C] transition-transform duration-150 hover:-translate-y-0.5`}
+            to={to}
+            className={`group block rounded-2xl ${bg} p-5 text-[#1C1C1C] transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-md`}
           >
-            <p className="text-xs font-medium text-[#1C1C1C]/80">{label}</p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-[#1C1C1C]/80">{label}</p>
+              <ArrowRight className="h-3.5 w-3.5 text-[#1C1C1C]/40 transition-transform group-hover:translate-x-0.5 group-hover:text-[#1C1C1C]" />
+            </div>
             <div className="mt-2.5 flex items-baseline justify-between gap-2">
               <p className="font-mono text-2xl font-semibold tracking-tight text-[#1C1C1C]">
                 {value}
@@ -231,7 +244,7 @@ export default function Dashboard() {
                 <TrendingUp className="h-3 w-3" />
               </span>
             </div>
-          </div>
+          </Link>
         ))}
       </section>
 
