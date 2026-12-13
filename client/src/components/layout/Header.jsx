@@ -6,7 +6,6 @@ import {
   Search,
   Sun,
   Moon,
-  Activity,
   Star,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.jsx';
@@ -16,14 +15,10 @@ export default function Header({
   onMenuClick,
   onToggleRightRail,
   rightRailOpen,
-  health,
 }) {
   const { theme, toggleTheme } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
-
-  const isConnected = health?.status === 'ok';
-  const isDegraded = health?.status === 'degraded';
 
   function handleSearchSubmit(e) {
     e.preventDefault();
@@ -77,24 +72,6 @@ export default function Header({
         >
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
-
-        <div
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
-            !health
-              ? 'border-borderSubtle bg-surface text-inkMuted'
-              : isConnected
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500'
-                : isDegraded
-                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-500'
-                  : 'border-rose-500/30 bg-rose-500/10 text-rose-500'
-          }`}
-          title={health?.database?.message || 'Backend health check'}
-        >
-          <Activity className="h-3 w-3" />
-          <span className="hidden sm:inline">
-            {!health ? 'Checking...' : isConnected ? 'Healthy' : isDegraded ? 'Degraded' : 'Offline'}
-          </span>
-        </div>
 
         <button
           type="button"

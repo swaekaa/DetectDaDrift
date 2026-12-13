@@ -66,7 +66,6 @@ export default function AppLayout() {
           onMenuClick={() => setSidebarOpen(true)}
           onToggleRightRail={() => setRightRailOpen((prev) => !prev)}
           rightRailOpen={rightRailOpen}
-          health={health}
         />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">
