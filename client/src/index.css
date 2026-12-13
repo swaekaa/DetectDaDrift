@@ -26,4 +26,27 @@ html.dark {
     color: rgb(var(--color-ink));
     @apply font-sans transition-colors duration-150;
   }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--color-ink-muted) / 0.22) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--color-ink-muted) / 0.22);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--color-ink-muted) / 0.42);
+  }
 }
