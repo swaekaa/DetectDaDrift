@@ -54,13 +54,13 @@ export default function AppLayout() {
   }, [refreshWorkspaceMeta]);
 
   return (
-    <div className="flex min-h-screen bg-canvas text-ink">
+    <div className="flex h-screen overflow-hidden bg-canvas text-ink">
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header
           title={pageTitle}
           onMenuClick={() => setSidebarOpen(true)}
