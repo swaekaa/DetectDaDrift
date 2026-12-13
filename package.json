@@ -2,7 +2,7 @@
   "name": "detectdadrift",
   "version": "0.1.0",
   "private": true,
-  "description": "DriftDetect — Deterministic Infrastructure Configuration Drift Detection and Monitoring Platform",
+  "description": "drift — Deterministic Infrastructure Configuration Drift Detection and Monitoring Platform",
   "type": "module",
   "scripts": {
     "dev": "concurrently -n \"SERVER,CLIENT\" -c \"cyan,magenta\" \"npm run dev:server\" \"npm run dev:client\"",

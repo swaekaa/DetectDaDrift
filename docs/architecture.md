@@ -1,8 +1,8 @@
-# System Architecture — DetectDaDrift (`drift`)
+# System Architecture — drift
 
 ## 1. High-Level Overview
 
-`DetectDaDrift` (UI product name: **`drift`**) is a full-stack MERN Infrastructure-as-Code (IaC) configuration drift detection platform. It compares **Desired** and **Observed** infrastructure configuration snapshots deterministically, classifies deviations using transparent security/operational rules, and maintains immutable snapshot history, scan records, and audit trails.
+**drift** is a full-stack MERN Infrastructure-as-Code (IaC) configuration drift detection platform. It compares **Desired** and **Observed** infrastructure configuration snapshots deterministically, classifies deviations using transparent security/operational rules, and maintains immutable snapshot history, scan records, and audit trails.
 
 ```mermaid
 flowchart LR

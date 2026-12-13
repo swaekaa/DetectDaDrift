@@ -1,6 +1,6 @@
-# DetectDaDrift (`drift`)
+# drift
 
-**`drift`** (`DetectDaDrift`) is a deterministic, snapshot-based **Infrastructure Configuration Drift Detection and Monitoring Platform** built with the **MERN** stack (MongoDB, Express, React, Node.js).
+**drift** is a deterministic, snapshot-based **Infrastructure Configuration Drift Detection and Monitoring Platform** built with the **MERN** stack (MongoDB, Express, React, Node.js).
 
 It helps DevOps, platform, and security teams detect, classify, triage, and audit configuration differences between **Desired** Infrastructure-as-Code (Terraform `.tf` HCL2 / `.tf.json` / canonical JSON) baselines and **Observed** configuration snapshots—without relying on regex hacks or non-deterministic LLM guesses.
 
