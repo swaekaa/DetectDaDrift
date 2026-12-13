@@ -21,7 +21,7 @@ import ChangeTypeBarChart from '../components/charts/ChangeTypeBarChart.jsx';
 import SeverityDonutChart from '../components/charts/SeverityDonutChart.jsx';
 import TriageStatusChart from '../components/charts/TriageStatusChart.jsx';
 import TopRulesCard from '../components/charts/TopRulesCard.jsx';
-import SeverityBadge from '../components/drift/SeverityBadge.jsx';
+import { SEVERITY_META } from '../utils/severity.js';
 import LoadingSpinner from '../components/ui/LoadingSpinner.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import { formatDateTime, getApiErrorMessage } from '../utils/formatters.js';
@@ -397,18 +397,23 @@ export default function Dashboard() {
       </section>
 
       {/* Row 4: Top Triggered Rules + Open High-Risk Queue */}
-      <section className="grid gap-5 lg:grid-cols-12">
+      <section className="grid items-stretch gap-5 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <TopRulesCard topRules={topRules} />
         </div>
 
-        <div className="rounded-2xl border border-borderSubtle bg-surface p-5 lg:col-span-7">
+        <div className="flex h-full flex-col rounded-2xl border border-borderSubtle bg-surface p-5 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-4 w-4 text-rose-400" />
-              <h3 className="text-xs font-semibold text-ink">
-                Open Critical &amp; High Risk Queue
-              </h3>
+              <div>
+                <h3 className="text-xs font-semibold text-ink">
+                  Open Critical &amp; High Risk Queue
+                </h3>
+                <p className="text-[11px] text-inkMuted">
+                  Unresolved high-impact configuration drifts
+                </p>
+              </div>
             </div>
             <span className="font-mono text-[11px] text-inkMuted">
               {triageSummary.openHighRisk ?? 0} unresolved
@@ -416,31 +421,34 @@ export default function Dashboard() {
           </div>
 
           {openHighRiskFindings.length === 0 ? (
-            <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-borderSubtle bg-canvas/40 text-xs text-inkMuted">
+            <div className="flex flex-1 min-h-[140px] items-center justify-center rounded-xl border border-dashed border-borderSubtle bg-canvas/40 text-xs text-inkMuted">
               No unresolved critical or high findings.
             </div>
           ) : (
-            <div className="divide-y divide-borderSubtle">
-              {openHighRiskFindings.map((finding) => (
-                <Link
-                  key={finding._id}
-                  to={`/scans/${finding.scanId}`}
-                  className="flex items-center justify-between gap-3 py-2.5 text-xs hover:bg-surfaceMuted/40"
-                >
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <SeverityBadge severity={finding.severity} />
-                      <span className="truncate font-mono font-medium text-ink">
-                        {finding.resourceId}.{finding.attributePath}
-                      </span>
+            <div className="flex flex-1 flex-col justify-between divide-y divide-borderSubtle">
+              {openHighRiskFindings.map((finding) => {
+                const meta = SEVERITY_META[finding.severity] || SEVERITY_META.info;
+                return (
+                  <Link
+                    key={finding._id}
+                    to={`/scans/${finding.scanId}`}
+                    className="flex items-center justify-between gap-3 py-2.5 text-xs hover:bg-surfaceMuted/40"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`} />
+                        <span className="truncate font-mono font-medium text-ink">
+                          {finding.resourceId}.{finding.attributePath}
+                        </span>
+                      </div>
+                      <p className="truncate pl-4 text-[11px] text-inkMuted">
+                        {meta.label} · {finding.projectId?.name || 'Project'} · {finding.ruleId}
+                      </p>
                     </div>
-                    <p className="truncate text-[11px] text-inkMuted">
-                      {finding.projectId?.name || 'Project'} · {finding.ruleId}
-                    </p>
-                  </div>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-inkMuted" />
-                </Link>
-              ))}
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-inkMuted" />
+                  </Link>
+                );
+              })}
             </div>
           )}
         </div>
