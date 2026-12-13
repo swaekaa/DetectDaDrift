@@ -104,3 +104,4 @@ export default function TriageStatusChart({ byStatus = {}, triagedRatePct = 0 })
     </div>
   );
 }
+
