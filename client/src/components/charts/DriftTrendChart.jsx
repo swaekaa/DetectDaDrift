@@ -121,8 +121,12 @@ export default function DriftTrendChart({
               <CartesianGrid stroke={gridColor} vertical={false} />
               <XAxis
                 dataKey={isScanMode ? 'label' : 'displayLabel'}
-                tick={{ fill: tickColor, fontSize: 10 }}
-                interval={range === '1m' ? 4 : range === '1d' ? 3 : 0}
+                tick={{ fill: tickColor, fontSize: 11 }}
+                tickFormatter={(val) =>
+                  isScanMode && typeof val === 'string' ? val.split(' ')[0] : val
+                }
+                interval={range === '1m' ? 4 : range === '1d' ? 3 : 'preserveStartEnd'}
+                padding={{ left: 10, right: 10 }}
                 axisLine={false}
                 tickLine={false}
               />
